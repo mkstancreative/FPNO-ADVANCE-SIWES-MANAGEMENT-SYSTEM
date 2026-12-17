@@ -171,20 +171,14 @@ export const useRegisterStudent = () => {
       storeTokens(accessToken, refreshToken);
       setAuth(user);
 
-      toast.success(
-        response.message || "Registration successful! Welcome to the system.",
-      );
+      toast.success(response.message || "Registration successful!");
 
-      // Student is the only role that registers via this endpoint
+      // Self-registered students go straight to the dashboard, which is where
+      // the certificate request (pay, then upload) starts. They are never
+      // bank-gated or asked to change the password they just chose.
       navigate(homeFor(user), { replace: true });
     },
-    onError: (error: unknown) => {
-      toast.error(
-        getErrorMessage(
-          error,
-          "Registration failed. Please check your details.",
-        ),
-      );
-    },
+    // No toast on failure: the register page shows every error next to the
+    // field it belongs to, or in a banner (see Register.tsx).
   });
 };

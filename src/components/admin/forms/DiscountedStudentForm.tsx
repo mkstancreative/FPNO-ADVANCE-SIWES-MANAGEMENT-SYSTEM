@@ -684,8 +684,8 @@ export default function DiscountedStudentForm({
         >
           <strong>Import Requirements:</strong> The spreadsheet must contain a
           sheet for each {tl("program")} {tl("department")} containing a table of
-          students eligible for the discount. Ensure {tl("regNumber")}s are
-          well structured
+          students eligible for the discount, with a &ldquo;{t("regNumber")}&rdquo;
+          column. Ensure {tl("regNumber")}s are well structured
           {regExample ? (
             <>
               {" "}

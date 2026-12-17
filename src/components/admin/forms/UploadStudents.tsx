@@ -1,4 +1,18 @@
-import { tl } from "../../../helpers/institution";
+import { t, tl } from "../../../helpers/institution";
+
+/** The template's column headers, in the institution's own words. */
+const uploadColumns = () => [
+  t("regNumber"),
+  "First Name",
+  "Middle Name",
+  "Last Name",
+  "Email",
+  "Phone",
+  t("department"),
+  `${t("department")} Code`,
+  t("program"),
+  t("level"),
+];
 import { useRef, useState, type FormEvent } from "react";
 import { UploadCloud, FileSpreadsheet, X } from "lucide-react";
 import CustomModal from "../../ui/CustomModal/CustomModal";
@@ -279,13 +293,17 @@ export default function UploadStudents({
             borderRadius: 8,
           }}
         >
-          <strong>Note:</strong> The Excel file must follow the template format.
-          Each row should contain student details including name, email,
-          {tl("regNumber")} and {tl("department")}. A middle-name column is optional
-          &mdash; headers like &ldquo;Middle Name&rdquo; or &ldquo;Other
-          Names&rdquo; are all recognised, and blank cells import exactly as
-          before. Column headers are matched loosely, so casing, spaces and
-          punctuation do not have to match the template exactly.
+          <strong>Note:</strong> Start from the downloaded template: its
+          headers are already in your {tl("institution")}&rsquo;s wording. The
+          columns are {uploadColumns().map((c, i, all) => (
+            <span key={c}>
+              &ldquo;{c}&rdquo;{i < all.length - 2 ? ", " : i === all.length - 2 ? " and " : ""}
+            </span>
+          ))}
+          . Middle Name is optional, and blank cells import as before. Older files
+          with the previous headers (such as <code>registrationNumber</code>)
+          still upload fine, and headers are matched loosely, so casing, spaces
+          and punctuation don&rsquo;t have to match exactly.
         </p>
       </form>
     </CustomModal>
