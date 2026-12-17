@@ -18,6 +18,8 @@ import {
 import CustomModal from "../../ui/CustomModal/CustomModal";
 import Spinner from "../../ui/Spinner/Spinner";
 import "./CertificateRequestModal.css";
+import { useInstitution } from "../../../context/useInstitution";
+import { getApiErrorData } from "../../../api/services/api";
 
 /**
  * Document submission only. Payment now happens *before* this modal opens —
@@ -59,6 +61,8 @@ interface FileUploadFieldProps {
   required?: boolean;
   accept?: string;
   hint?: string;
+  /** The server reported this document missing: highlight it. */
+  missing?: boolean;
 }
 
 const FileUploadField: React.FC<FileUploadFieldProps> = ({
@@ -69,6 +73,7 @@ const FileUploadField: React.FC<FileUploadFieldProps> = ({
   required = false,
   accept = ".pdf,.png,.jpg,.jpeg,application/pdf,image/*",
   hint = "PDF, PNG or JPG (Max 5MB)",
+  missing = false,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -88,7 +93,7 @@ const FileUploadField: React.FC<FileUploadFieldProps> = ({
   };
 
   return (
-    <div className="crm-doc-item">
+    <div className={`crm-doc-item${missing && !file ? " crm-doc-item--missing" : ""}`}>
       <label className="crm-label" htmlFor={`file-${name}`}>
         {label} {required && <span className="req">*</span>}
       </label>
@@ -183,12 +188,11 @@ export const CertificateRequestModal: React.FC<
     internshipEndDate: initialItEndDate,
   });
 
-  const [schooledInPoly, setSchooledInPoly] = useState(true);
-  const [files, setFiles] = useState<{ [key: string]: File | null }>({
-    ndStatementOfResult: null,
-    itDischargeLetter: null,
-    hndStatementOfResult: null,
-  });
+  const { institution, t } = useInstitution();
+  const documents = institution.certificate.documents;
+  // Kept across a refused submit so the student needn't pick files again.
+  const [files, setFiles] = useState<{ [key: string]: File | null }>({});
+  const [missing, setMissing] = useState<string[]>([]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -198,6 +202,7 @@ export const CertificateRequestModal: React.FC<
 
   const handleFileChange = (name: string, file: File | null) => {
     setFiles((prev) => ({ ...prev, [name]: file }));
+    if (file) setMissing((prev) => prev.filter((k) => k !== name));
   };
 
   /**
@@ -210,7 +215,7 @@ export const CertificateRequestModal: React.FC<
     formData.internshipStartDate &&
     formData.internshipEndDate &&
     formData.internshipEndDate <= formData.internshipStartDate
-      ? "The IT end date must be after the start date."
+      ? `The ${t("trainingShort")} end date must be after the start date.`
       : "";
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -242,31 +247,28 @@ export const CertificateRequestModal: React.FC<
     data.append("internshipStartDate", formData.internshipStartDate);
     data.append("internshipEndDate", formData.internshipEndDate);
 
-    if (files.ndStatementOfResult) {
-      data.append("ndStatementOfResult", files.ndStatementOfResult);
-    }
-    if (files.itDischargeLetter) {
-      data.append("itDischargeLetter", files.itDischargeLetter);
-    }
-    if (!schooledInPoly && files.hndStatementOfResult) {
-      data.append("hndStatementOfResult", files.hndStatementOfResult);
-    }
+    // Only the keys this institution uses; anything else the server drops.
+    documents.forEach((d) => {
+      const file = files[d.key];
+      if (file) data.append(d.key, file);
+    });
 
+    const callbacks = {
+      onSuccess: (res: { success: boolean }) => {
+        if (res.success) onClose();
+      },
+      onError: (err: unknown) => {
+        // "Required documents missing: …" lists the keys to highlight.
+        const body = getApiErrorData<{ data?: { missing?: string[] } }>(err);
+        setMissing(body?.data?.missing ?? []);
+      },
+    };
+
+    setMissing([]);
     if (requestId) {
-      resend(
-        { id: requestId, payload: data },
-        {
-          onSuccess: (res) => {
-            if (res.success) onClose();
-          },
-        },
-      );
+      resend({ id: requestId, payload: data }, callbacks);
     } else {
-      request(data, {
-        onSuccess: (res) => {
-          if (res.success) onClose();
-        },
-      });
+      request(data, callbacks);
     }
   };
 
@@ -275,7 +277,9 @@ export const CertificateRequestModal: React.FC<
       isOpen={isOpen}
       onClose={onClose}
       title={
-        requestId ? "Re-apply for IT Certificate" : "Request IT Certificate"
+        requestId
+          ? `Re-apply for ${t("trainingShort")} Certificate`
+          : `Request ${t("trainingShort")} Certificate`
       }
       subtitle={
         requestId
@@ -358,7 +362,9 @@ export const CertificateRequestModal: React.FC<
                     <Building2 size={16} />
                   </div>
                   <div>
-                    <div className="crm-platform-item-label">Place of IT</div>
+                    <div className="crm-platform-item-label">
+                      Place of {t("trainingShort")}
+                    </div>
                     <div className="crm-platform-item-value">
                       {placementCompany}
                     </div>
@@ -443,7 +449,7 @@ export const CertificateRequestModal: React.FC<
 
               <div className="crm-form-group">
                 <label className="crm-label" htmlFor="internshipStartDate">
-                  IT Start Date <span className="req">*</span>
+                  {t("trainingShort")} Start Date <span className="req">*</span>
                 </label>
                 <input
                   id="internshipStartDate"
@@ -458,7 +464,7 @@ export const CertificateRequestModal: React.FC<
 
               <div className="crm-form-group">
                 <label className="crm-label" htmlFor="internshipEndDate">
-                  IT End Date <span className="req">*</span>
+                  {t("trainingShort")} End Date <span className="req">*</span>
                 </label>
                 <input
                   id="internshipEndDate"
@@ -493,7 +499,7 @@ export const CertificateRequestModal: React.FC<
 
               <div className="crm-form-group">
                 <label className="crm-label" htmlFor="placeOfIT">
-                  Place of IT <span className="req">*</span>
+                  Place of {t("trainingShort")} <span className="req">*</span>
                 </label>
                 <input
                   id="placeOfIT"
@@ -508,97 +514,27 @@ export const CertificateRequestModal: React.FC<
               </div>
             </div>
 
-            <div className="crm-form-group col-full">
-              <label className="crm-label">
-                Did you do your ND at Federal Polytechnic Nekede, Owerri?{" "}
-                <span className="req">*</span>
-              </label>
-              <div className="crm-radio-grid">
-                <div
-                  className={`crm-radio-card ${schooledInPoly ? "active" : ""}`}
-                  onClick={() => setSchooledInPoly(true)}
-                >
-                  <input
-                    type="radio"
-                    id="poly-yes"
-                    name="schooledInPoly"
-                    className="crm-radio-input"
-                    checked={schooledInPoly === true}
-                    onChange={() => setSchooledInPoly(true)}
-                  />
-                  <div className="crm-radio-content">
-                    <span className="crm-radio-title">
-                      Yes, Federal Polytechnic Nekede
-                    </span>
-                    <span className="crm-radio-sub">
-                      Only ND statement & IT discharge letter required
-                    </span>
-                  </div>
-                </div>
-
-                <div
-                  className={`crm-radio-card ${!schooledInPoly ? "active" : ""}`}
-                  onClick={() => setSchooledInPoly(false)}
-                >
-                  <input
-                    type="radio"
-                    id="poly-no"
-                    name="schooledInPoly"
-                    className="crm-radio-input"
-                    checked={schooledInPoly === false}
-                    onChange={() => setSchooledInPoly(false)}
-                  />
-                  <div className="crm-radio-content">
-                    <span className="crm-radio-title">
-                      No, Another Institution
-                    </span>
-                    <span className="crm-radio-sub">
-                      HND Statement of Result also required
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             <div className="crm-section-divider">
               <FileCheck size={15} />
               <span>Required Documents</span>
             </div>
 
+            {/* Built from the institution's settings — the field names and
+                which are required differ by institution type. */}
             <div
-              className={`crm-docs-grid ${!schooledInPoly ? "has-three" : ""}`}
+              className={`crm-docs-grid ${documents.length >= 3 ? "has-three" : ""}`}
             >
-              <FileUploadField
-                label="ND Statement of Result"
-                name="ndStatementOfResult"
-                file={files.ndStatementOfResult}
-                onFileSelect={(file) =>
-                  handleFileChange("ndStatementOfResult", file)
-                }
-                required
-              />
-
-              <FileUploadField
-                label="IT Discharge Letter"
-                name="itDischargeLetter"
-                file={files.itDischargeLetter}
-                onFileSelect={(file) =>
-                  handleFileChange("itDischargeLetter", file)
-                }
-                required
-              />
-
-              {!schooledInPoly && (
+              {documents.map((d) => (
                 <FileUploadField
-                  label="HND Statement of Result"
-                  name="hndStatementOfResult"
-                  file={files.hndStatementOfResult}
-                  onFileSelect={(file) =>
-                    handleFileChange("hndStatementOfResult", file)
-                  }
-                  required={!schooledInPoly}
+                  key={d.key}
+                  label={d.required ? d.label : `${d.label} (optional)`}
+                  name={d.key}
+                  file={files[d.key] ?? null}
+                  onFileSelect={(file) => handleFileChange(d.key, file)}
+                  required={d.required}
+                  missing={missing.includes(d.key)}
                 />
-              )}
+              ))}
             </div>
           </>
         )}

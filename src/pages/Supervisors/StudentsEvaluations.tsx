@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { useState } from "react";
 import { ClipboardList, Send } from "lucide-react";
 import SearchInput from "../../components/ui/SearchInput/SearchInput";
@@ -14,6 +15,7 @@ import { useGetMe } from "../../hooks/useAuth";
 import type { ITStatus } from "../../api/types/student";
 
 export default function StudentsEvaluations() {
+  const { t, tl } = useInstitution();
   const [filters, setFilters] = useState({
     search: "",
     page: 1,
@@ -175,7 +177,7 @@ export default function StudentsEvaluations() {
           onChange={(val) =>
             setFilters((prev) => ({ ...prev, search: val, page: 1 }))
           }
-          placeholder="Search by name or reg number…"
+          placeholder={`Search by name or ${tl("regNumber")}…`}
           onClear={() =>
             setFilters((prev) => ({ ...prev, search: "", page: 1 }))
           }
@@ -195,7 +197,7 @@ export default function StudentsEvaluations() {
           name="batchId"
         />
         <SelectFilter
-          label="IT Status"
+          label={`${t("trainingShort")} Status`}
           options={[
             { value: "", label: "All Statuses" },
             { value: "uploaded", label: "Uploaded" },
@@ -232,9 +234,9 @@ export default function StudentsEvaluations() {
           name="hasIndustrialEvaluation"
         />
         <SelectFilter
-          label="Department"
+          label={t("department")}
           options={[
-            { value: "", label: "All Departments" },
+            { value: "", label: `All ${t("department")}s` },
             ...departments.map((d) => ({ value: d, label: d })),
           ]}
           value={filters.department}

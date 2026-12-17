@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { useState } from "react";
 import {
   AlertTriangle,
@@ -52,6 +53,7 @@ function describeMispricing(row: MispricedInvoice) {
 }
 
 export default function MispricedInvoices() {
+  const { t } = useInstitution();
   const { canEdit } = usePermissions();
   const [includePaid, setIncludePaid] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
@@ -90,7 +92,7 @@ export default function MispricedInvoices() {
 
   const columns: Column<MispricedInvoice>[] = [
     {
-      header: "Reg. Number",
+      header: t("regNumberShort"),
       render: (row) => (
         <span style={{ fontFamily: "monospace", fontWeight: 600 }}>
           {row.registrationNumber}
@@ -151,7 +153,7 @@ export default function MispricedInvoices() {
             disabled={!canEdit || paid || isPending}
             title={
               !canEdit
-                ? ADMIN_ONLY_HINT
+                ? ADMIN_ONLY_HINT()
                 : paid
                   ? "Already paid — settle this in Refunds & Balances"
                   : "Issue a corrected invoice at the right amount"

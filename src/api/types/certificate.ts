@@ -139,9 +139,11 @@ export interface AdminCertificateRequest {
   certificateNumber?: string;
   issuedAt?: string;
   approvalStatus: CertificateApprovalStatus;
+  /** Keyed by `institution.certificate.documents[].key`. */
   documents: {
     ndStatementOfResult?: { url: string };
     hndStatementOfResult?: { url: string };
+    statementOfResult?: { url: string };
     itDischargeLetter?: { url: string };
   };
   createdAt: string;
@@ -403,6 +405,8 @@ export interface CertificateVerifyData {
   /** Null when no period could be found — render a dash, do not crash. */
   itPeriod?: ITPeriodDates | null;
   issueDate: string;
+  /** The institution's name, e.g. "Federal Polytechnic Nekede, Owerri". */
+  issuedBy?: string;
 }
 
 export interface CertificateVerifyResponse {

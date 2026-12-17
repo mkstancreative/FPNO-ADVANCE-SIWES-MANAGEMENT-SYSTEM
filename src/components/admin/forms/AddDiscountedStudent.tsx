@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { useState, type FormEvent } from "react";
 import { Percent } from "lucide-react";
 import CustomModal from "../../ui/CustomModal/CustomModal";
@@ -23,6 +24,8 @@ export default function AddDiscountedStudent({
   isOpen,
   onClose,
 }: AddDiscountedStudentProps) {
+  const { t, institution } = useInstitution();
+  const regExample = institution.registrationNumber.example;
   const [registrationNumber, setRegistrationNumber] = useState("");
   const [studentName, setStudentName] = useState("");
   const [discountAmount, setDiscountAmount] = useState("");
@@ -120,7 +123,7 @@ export default function AddDiscountedStudent({
 
         <div className="form-group">
           <label className="modal-label">
-            Registration Number <span style={{ color: "#ef4444" }}>*</span>
+            {t("regNumber")} <span style={{ color: "#ef4444" }}>*</span>
           </label>
           <input
             required
@@ -129,7 +132,7 @@ export default function AddDiscountedStudent({
             className="modal-input"
             value={registrationNumber}
             onChange={(e) => setRegistrationNumber(e.target.value)}
-            placeholder="e.g. 19E/0039/PS"
+            placeholder={regExample ? `e.g. ${regExample}` : t("regNumber")}
           />
         </div>
 

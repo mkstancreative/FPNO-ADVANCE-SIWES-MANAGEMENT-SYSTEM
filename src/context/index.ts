@@ -10,3 +10,5 @@ export {
   type InternshipContextType,
 } from "./InternshipContextValue";
 export { useInternship } from "./useInternship";
+export { default as InstitutionProvider } from "./InstitutionProvider";
+export { useInstitution } from "./useInstitution";

@@ -1,6 +1,7 @@
 import { useStudentDashboard } from "../../../../hooks/useDashboard";
 import { useInternship } from "../../../../context/useInternship";
 import "./ITForm.css";
+import { useInstitution } from "../../../../context/useInstitution";
 
 // ── Helpers ──────────────────────────────────────────────────────
 const fmt = (d: string | null | undefined | Date) => {
@@ -14,11 +15,11 @@ const fmt = (d: string | null | undefined | Date) => {
 };
 
 /** Auto-generate a deterministic Ref No. */
-const refNo = (reg: string, today: Date) => {
+const refNo = (reg: string, today: Date, prefix: string) => {
   const seq = reg.replace(/\D/g, "").slice(-4).padStart(4, "0");
   const yr = today.getFullYear();
   const mo = String(today.getMonth() + 1).padStart(2, "0");
-  return `FPNO/IPC/${yr}/${mo}/${seq}`;
+  return `${prefix}/IPC/${yr}/${mo}/${seq}`;
 };
 
 // ── Sub-components ────────────────────────────────────────────────
@@ -55,6 +56,8 @@ const Section = ({ letter, title, children }: SectionProps) => (
 // ── Main Component ────────────────────────────────────────────────
 export const RequestForm = () => {
   const { selectedInternshipId } = useInternship();
+  const { institution, settings, t, tl } = useInstitution();
+  const short = institution.shortName || institution.certificate.numberPrefix;
   const { data: resp, isLoading } = useStudentDashboard({
     internshipId: selectedInternshipId ?? undefined,
   });
@@ -82,7 +85,7 @@ export const RequestForm = () => {
 
   const { student, placement, supervisors, progress } = resp.data;
   const today = new Date();
-  const ref = refNo(student.registrationNumber, today);
+  const ref = refNo(student.registrationNumber, today, short);
 
   return (
     <div className="req-page">
@@ -97,19 +100,19 @@ export const RequestForm = () => {
         <div className="req-header-band">
           {/* Left logo */}
           <div className="cert-logo-circle">
-            <span className="cert-logo-text">FPNO</span>
-            <span className="cert-logo-subtext">FED. POLY NEKEDE</span>
+            <span className="cert-logo-text">{short}</span>
+            <span className="cert-logo-subtext">
+              {institution.typeLabel.toUpperCase()}
+            </span>
           </div>
 
           <div className="req-header-center">
-            <p className="cert-school-name">
-              Federal Polytechnic Nekede, Owerri
-            </p>
+            <p className="cert-school-name">{institution.name}</p>
             <p className="cert-school-sub">
-              PMB 1036 Emekuku – Owerri, Imo State, Nigeria
+              {settings?.address || institution.state}
             </p>
             <p className="cert-dept-name">Company Placement Centre</p>
-            <p className="cert-dept-sub">(SIWES Directorate)</p>
+            <p className="cert-dept-sub">({t("office")})</p>
           </div>
 
           {/* Right logo */}
@@ -126,10 +129,11 @@ export const RequestForm = () => {
         <div className="req-body-wrap">
           {/* Title */}
           <div className="req-title-block">
-            <h1 className="req-title">IT Placement Request Form</h1>
+            <h1 className="req-title">
+              {t("trainingShort")} Placement Request Form
+            </h1>
             <p className="req-title-sub">
-              Student Company Work Experience Scheme (SIWES) — Mandatory Company
-              Training
+              {t("scheme")} — Mandatory {t("training")}
             </p>
           </div>
 
@@ -155,7 +159,7 @@ export const RequestForm = () => {
             </div>
             <div className="req-meta-divider" />
             <div className="req-meta-item">
-              <span className="req-meta-label">Academic Session</span>
+              <span className="req-meta-label">{t("session")}</span>
               <span className="req-meta-val">
                 {today.getFullYear()}/{today.getFullYear() + 1}
               </span>
@@ -166,22 +170,15 @@ export const RequestForm = () => {
           <Section letter="A" title="Student Bio-data">
             <Field label="Full Name" value={student.name} />
             <Field
-              label="Reg. Number"
+              label={t("regNumberShort")}
               value={student.registrationNumber}
             />
-            <Field label="Department" value={student.department} />
-            <Field label="Programme" value={student.program} />
+            <Field label={t("department")} value={student.department} />
+            {/* Already formatted by the server, e.g. "ND ND2" / "B.Sc. 300L". */}
+            <Field label={t("program")} value={student.program} />
             <Field
-              label="IT Status"
+              label={`${t("trainingShort")} Status`}
               value={student.itStatus.replace(/_/g, " ")}
-            />
-            <Field
-              label="Level"
-              value={
-                student.program?.toLowerCase().includes("hnd")
-                  ? "HND 2"
-                  : "ND 2"
-              }
             />
           </Section>
 
@@ -192,7 +189,10 @@ export const RequestForm = () => {
               value={placement.company}
               span2
             />
-            <Field label="IT Position / Role" value={placement.position} />
+            <Field
+              label={`${t("trainingShort")} Position / Role`}
+              value={placement.position}
+            />
             <Field label="Commencement Date" value={fmt(placement.startDate)} />
             <Field
               label="Expected Duration"
@@ -206,23 +206,23 @@ export const RequestForm = () => {
           {/* ── SECTION C: Supervisor Details ────────────────────── */}
           <Section letter="C" title="Supervisor Details">
             <Field
-              label="Industry Supervisor Name"
+              label={`${t("industrySupervisor")} Name`}
               value={supervisors?.industrial?.name}
             />
             <Field
-              label="Industry Supervisor Email"
+              label={`${t("industrySupervisor")} Email`}
               value={supervisors?.industrial?.email}
             />
             <Field
-              label="Industry Supervisor Phone"
+              label={`${t("industrySupervisor")} Phone`}
               value={supervisors?.industrial?.phone}
             />
             <Field
-              label="School Supervisor Department"
+              label={`${t("schoolSupervisor")} ${t("department")}`}
               value={supervisors?.school?.department}
             />
             <Field
-              label="School Supervisor Specialization"
+              label={`${t("schoolSupervisor")} Specialization`}
               value={supervisors?.school?.specialization}
               span2
             />
@@ -236,16 +236,16 @@ export const RequestForm = () => {
               <div className="req-section-line" />
             </div>
             <div className="req-declaration">
-              I, <strong>{student.name}</strong>, with Reg Number{" "}
-              <strong>{student.registrationNumber}</strong>, a student of the
-              Department of <strong>{student.department}</strong>, Federal
-              Polytechnic Nekede, Owerri, hereby declare that all information
-              provided in this form is true and correct to the best of my
-              knowledge. I understand that any misrepresentation may lead to
-              disciplinary action and/or cancellation of my Company Training
-              (CT) placement. I further declare my full commitment to abide by
-              the rules and regulations of the placement organisation and the
-              SIWES Directorate throughout the duration of my clinical training.
+              I, <strong>{student.name}</strong>, with {tl("regNumber")}{" "}
+              <strong>{student.registrationNumber}</strong>, a student of the{" "}
+              {t("department")} of <strong>{student.department}</strong>,{" "}
+              {institution.name}, hereby declare that all information provided
+              in this form is true and correct to the best of my knowledge. I
+              understand that any misrepresentation may lead to disciplinary
+              action and/or cancellation of my {tl("training")} placement. I
+              further declare my full commitment to abide by the rules and
+              regulations of the placement organisation and the {t("office")}{" "}
+              throughout the duration of my {tl("training")}.
             </div>
           </div>
 
@@ -258,13 +258,13 @@ export const RequestForm = () => {
             <div className="req-sig-block">
               <div className="req-sig-area" />
               <p className="req-sig-label">
-                Industrial Supervisor's Signature, Stamp &amp; Date
+                {t("industrySupervisor")}'s Signature, Stamp &amp; Date
               </p>
             </div>
             <div className="req-sig-block">
               <div className="req-sig-area" />
               <p className="req-sig-label">
-                IPC / SIWES Officer's Signature &amp; Date
+                {t("office")} Officer's Signature &amp; Date
               </p>
             </div>
           </div>
@@ -276,10 +276,9 @@ export const RequestForm = () => {
             Ref: <span className="req-footer-id">{ref}</span>
           </span>
           <span>
-            Federal Polytechnic Nekede, Owerri — SIWES Directorate. All rights
-            reserved.
+            {institution.name} — {t("office")}. All rights reserved.
           </span>
-          <span>portal.fpno.edu.ng/siwes-verify</span>
+          <span>{window.location.host}</span>
         </div>
       </div>
     </div>

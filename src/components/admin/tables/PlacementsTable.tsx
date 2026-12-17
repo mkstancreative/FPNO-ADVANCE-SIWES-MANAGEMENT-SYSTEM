@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { displayName } from "../../../helpers/names";
 import { CheckCircle } from "lucide-react";
 import GeneralTable from "../../ui/GeneralTable/GeneralTable";
@@ -28,6 +29,7 @@ export default function PlacementsTable({
   selectedIds,
   onSelectionChange,
 }: PlacementsTableProps) {
+  const { t } = useInstitution();
   const allSelected = data.length > 0 && selectedIds.length === data.length;
 
   const toggleAll = () => {
@@ -95,7 +97,7 @@ export default function PlacementsTable({
       ),
     },
     {
-      header: "Industrial Supervisor",
+      header: t("industrySupervisor"),
       render: (row) => (
         <div style={{ display: "flex", flexDirection: "column" }}>
           <span style={{ fontWeight: 600 }}>
@@ -108,7 +110,7 @@ export default function PlacementsTable({
       ),
     },
     {
-      header: "IT Period",
+      header: `${t("trainingShort")} Period`,
       render: (row) => (
         <div style={{ fontSize: 12.5, color: "var(--color-text-primary)" }}>
           {row.student.itPeriod?.startDate

@@ -1,4 +1,6 @@
 import { forwardRef } from "react";
+import { useInstitution } from "../../../../context/useInstitution";
+import { resolveLogo } from "../../../../utils/branding";
 import { QRCodeSVG } from "qrcode.react";
 import "./Certificate.css";
 
@@ -71,6 +73,15 @@ const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
     },
     ref,
   ) => {
+    const { institution, settings, t, tl } = useInstitution();
+    const prefix = institution.certificate.numberPrefix;
+    const serial = certificateNumber || serialNumber || "";
+    // New numbers already carry the configured prefix ("FPN/2026/…"); older
+    // ones were printed after a fixed series label.
+    const serialLabel =
+      prefix && !serial.toUpperCase().startsWith(`${prefix.toUpperCase()}/`)
+        ? `${prefix}/IPC/${t("scheme")}/ `
+        : "";
     const displayOrg = placeOfIT || organizationName || "";
     const itPeriodDuration = getItPeriodDuration(itStartDate, itEndDate);
     const activeIssueDate = issuedAt || issueDate;
@@ -101,19 +112,25 @@ const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
             {/* ── HEADER ── */}
             <div className="cert-header-row">
               <div className="cert-logo-left">
-                <img src="/logo.png" alt="Poly Logo" className="cert-logo" />
+                <img
+                  src={resolveLogo(settings)}
+                  alt={`${institution.shortName || "Institution"} logo`}
+                  className="cert-logo"
+                />
               </div>
               <div className="cert-header-text">
                 <h1 className="cert-inst-name">
-                  FEDERAL POLYTECHNIC NEKEDE, OWERRI.
+                  {institution.name.toUpperCase()}.
                 </h1>
                 <p className="cert-inst-sub">
-                  PMB 1036 OWERRI - IMO STATE NIGERIA
+                  {(settings?.address || institution.state).toUpperCase()}
                 </p>
                 <h2 className="cert-centre-title">
                   INDUSTRIAL PLACEMENT CENTRE
                 </h2>
-                <p className="cert-siwes-tag">(SIWES DIRECTORATE)</p>
+                <p className="cert-siwes-tag">
+                  ({t("office").toUpperCase()})
+                </p>
               </div>
               <div className="cert-logo-right">
                 <img
@@ -141,7 +158,7 @@ const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
 
             <h3 className="cert-main-title">COMPLETION CERTIFICATE</h3>
             <h4 className="cert-level-sub">
-              MANDATORY INDUSTRIAL TRAINING FOR {program} GRADUATES
+              MANDATORY {t("training").toUpperCase()} FOR {program} GRADUATES
             </h4>
 
             {/* ── BODY ── */}
@@ -154,22 +171,24 @@ const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
               </div>
 
               <div className="cert-line-wrapper">
-                <span className="cert-label">with registration number</span>
+                <span className="cert-label">with {tl("regNumber")}</span>
                 <div className="cert-full-dotted">
                   <span className="cert-value">{regNumber}</span>
                 </div>
               </div>
 
               <div className="cert-line-wrapper">
-                <span className="cert-label">from the Department of</span>
+                <span className="cert-label">
+                  from the {t("department")} of
+                </span>
                 <div className="cert-full-dotted">
                   <span className="cert-value">{department}</span>
                 </div>
               </div>
 
               <p className="cert-para">
-                Federal Polytechnic Nekede, Owerri has undergone a
-                mandatory Industrial Training in our organization, under
+                {institution.name} has undergone a mandatory{" "}
+                {tl("training")} in our organization, under
               </p>
 
               <div className="cert-line-wrapper">
@@ -267,7 +286,7 @@ const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
                 <p className="cert-sig-label">
                   NAME, SIGN AND STAMP OF
                   <br />
-                  INDUSTRY BASED SUPERVISOR
+                  {t("industrySupervisor").toUpperCase()}
                 </p>
               </div>
             </div>
@@ -275,10 +294,8 @@ const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
             {/* ── BOTTOM ── */}
             <div className="cert-bottom-row">
               <div className="cert-serial">
-                FPN/IPC/SIWES/{" "}
-                <span style={{ fontSize: "18px" }}>
-                {certificateNumber || serialNumber || ""}
-                </span>
+                {serialLabel}
+                <span style={{ fontSize: "18px" }}>{serial}</span>
               </div>
               <div className="cert-program">{program}</div>
             </div>

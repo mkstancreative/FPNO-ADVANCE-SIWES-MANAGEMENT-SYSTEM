@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Bell, Mail } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
+import { isAdminLike } from "../../api/types/auth";
 import SelectFilter from "../../components/ui/SelectFilter/SelectFilter";
 import ResetButton from "../../components/ui/ResetButton/ResetButton";
 import AddButton from "../../components/ui/AddButton/AddButton";
@@ -172,7 +173,7 @@ export default function NotificationsPage() {
             onPageChange={(p) => setField("page", p)}
             onLimitChange={(l) => setField("limit", l)}
             onMarkAsRead={handleMarkAsRead}
-            onDelete={user?.role === "admin" ? handleDelete : undefined}
+            onDelete={isAdminLike(user) ? handleDelete : undefined}
             markingAsRead={markingAsRead}
             deleting={deleting}
           />

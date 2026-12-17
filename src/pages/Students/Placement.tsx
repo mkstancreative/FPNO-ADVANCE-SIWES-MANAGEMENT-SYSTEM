@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { displayName } from "../../helpers/names";
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -353,6 +354,7 @@ export default function Placement() {
 // ── PlacementInfo sub-component ───────────────────────────────────────────────
 function PlacementInfo({ data }: { data: PlacementStatusData }) {
   const { placement, supervisors, itPeriod } = data;
+  const { t } = useInstitution();
 
   // Guard against undefined placement or placement.company
   if (!placement || !placement.company) {
@@ -430,7 +432,7 @@ function PlacementInfo({ data }: { data: PlacementStatusData }) {
         <div className="pl-info-group">
           <div className="pl-info-group-title">
             <Clock size={13} />
-            IT Period
+            {t("trainingShort")} Period
           </div>
           <div className="pl-info-rows">
             <InfoRow
@@ -470,7 +472,7 @@ function PlacementInfo({ data }: { data: PlacementStatusData }) {
         <div className="pl-info-group">
           <div className="pl-info-group-title">
             <UserCheck size={13} />
-            Industry Supervisor
+            {t("industrySupervisor")}
           </div>
           <div className="pl-info-rows">
             <InfoRow label="Name" value={supervisors.industrial.name ?? ""} />
@@ -485,7 +487,7 @@ function PlacementInfo({ data }: { data: PlacementStatusData }) {
         <div className="pl-info-group">
           <div className="pl-info-group-title">
             <BookCheck size={13} />
-            School Supervisor
+            {t("schoolSupervisor")}
           </div>
           <div className="pl-info-rows">
             <InfoRow
@@ -497,7 +499,7 @@ function PlacementInfo({ data }: { data: PlacementStatusData }) {
               value={supervisors.school.user.email ?? ""}
             />
             <InfoRow
-              label="Department"
+              label={t("department")}
               value={supervisors.school.department ?? ""}
             />
             <InfoRow

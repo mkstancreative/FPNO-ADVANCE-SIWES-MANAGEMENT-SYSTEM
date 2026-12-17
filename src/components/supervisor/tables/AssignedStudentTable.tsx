@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { displayName } from "../../../helpers/names";
 import { Eye } from "lucide-react";
 import type { StudentSummary } from "../../../api/types/schoolSupervisor";
@@ -23,6 +24,7 @@ export default function AssignedStudentTable({
   onLimitChange,
   onView,
 }: AssignedStudentTableProps) {
+  const { t, formatProgram } = useInstitution();
   const columns: Column<StudentSummary>[] = [
     {
       header: "Name",
@@ -30,16 +32,16 @@ export default function AssignedStudentTable({
         displayName(row.user, row.registrationNumber || "Student"),
     },
     {
-      header: "Reg. Number",
+      header: t("regNumberShort"),
       render: (row) => row.registrationNumber,
     },
     {
-      header: "Department",
+      header: t("department"),
       render: (row) => row.department.name,
     },
     {
-      header: "Program",
-      render: (row) => `${row.program.type} - ${row.program.level}`,
+      header: t("program"),
+      render: (row) => formatProgram(row.program.type, row.program.level),
     },
     {
       header: "Company",

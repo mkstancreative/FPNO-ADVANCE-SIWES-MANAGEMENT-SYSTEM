@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { useState } from "react";
 import {
   ChevronDown,
@@ -294,6 +295,7 @@ export function EmptyReportState({
   generating?: boolean;
   message?: string;
 }) {
+  const { t } = useInstitution();
   return (
     <div className="rp-empty">
       <div className="rp-empty-icon">
@@ -301,7 +303,8 @@ export function EmptyReportState({
       </div>
       <h3 className="rp-empty-title">No Report Available</h3>
       <p className="rp-empty-sub">
-        {message ?? "No IT report has been generated yet for this student."}
+        {message ??
+          `No ${t("trainingShort")} report has been generated yet for this student.`}
       </p>
       {onGenerate && (
         <button
@@ -341,6 +344,7 @@ export function ReportSkeleton() {
 
 // ── AiScorePreviewHero ──────────────────────────────────────────────────────
 export function AiScorePreviewHero({ preview }: { preview: AiPreviewData }) {
+  const { t } = useInstitution();
   return (
     <div className="rp-score-hero">
       <ScoreRing
@@ -348,7 +352,9 @@ export function AiScorePreviewHero({ preview }: { preview: AiPreviewData }) {
         total={preview.predictedScore}
       />
       <div className="rp-score-meta">
-        <div className="rp-score-title">Predicted IT Score</div>
+        <div className="rp-score-title">
+          Predicted {t("trainingShort")} Score
+        </div>
         <div className="rp-score-sub">
           Based on {preview.currentLogbooks} logbook
           {preview.currentLogbooks !== 1 ? "s" : ""} submitted

@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../../context/useInstitution";
 import { formatItPeriod } from "../../../../helpers/utilities";
 import { displayName } from "../../../../helpers/names";
 import React from "react";
@@ -47,7 +48,15 @@ interface BulkOutcome {
  */
 type Mode = "view" | "approve" | "reject";
 
+const DOC_FALLBACK_LABELS: Record<string, string> = {
+  ndStatementOfResult: "ND Statement of Result",
+  hndStatementOfResult: "HND Statement of Result",
+  statementOfResult: "Statement of Result",
+  itDischargeLetter: "Discharge Letter",
+};
+
 const CertificateView: React.FC<CertificateViewProps> = ({ id, onClose }) => {
+  const { institution, t, formatProgram } = useInstitution();
   const { data: certResponse, isLoading } = useCertDetails(id);
   const req: AdminCertificateRequest | undefined = certResponse?.data;
 
@@ -206,7 +215,7 @@ const CertificateView: React.FC<CertificateViewProps> = ({ id, onClose }) => {
                 className="cv-reason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="e.g. The IT discharge letter does not cover the dates entered."
+                placeholder={`e.g. The ${t("trainingShort")} discharge letter does not cover the dates entered.`}
                 autoFocus
               />
               <p className="cv-decide-hint">
@@ -238,7 +247,7 @@ const CertificateView: React.FC<CertificateViewProps> = ({ id, onClose }) => {
                 </span>
               </div>
               <div className="section-item">
-                <span className="item-label">Registration No.</span>
+                <span className="item-label">{t("regNumberShort")}</span>
                 <span className="item-value">
                   {req.student.registrationNumber}
                 </span>
@@ -250,9 +259,9 @@ const CertificateView: React.FC<CertificateViewProps> = ({ id, onClose }) => {
                 </span>
               </div>
               <div className="section-item">
-                <span className="item-label">Program Type</span>
+                <span className="item-label">{t("program")}</span>
                 <span className="item-value">
-                  {req.student.program.type} ({req.student.program.level})
+                  {formatProgram(req.student.program.type, req.student.program.level)}
                 </span>
               </div>
             </div>
@@ -291,7 +300,7 @@ const CertificateView: React.FC<CertificateViewProps> = ({ id, onClose }) => {
                 </div>
               </div>
               <div className="section-item">
-                <span className="item-label">IT Period</span>
+                <span className="item-label">{t("trainingShort")} Period</span>
                 <div
                   style={{
                     display: "flex",
@@ -411,23 +420,19 @@ const CertificateView: React.FC<CertificateViewProps> = ({ id, onClose }) => {
             </div>
 
             <div className="doc-grid">
-              {req.documents.ndStatementOfResult && (
-                <DocLink
-                  label="ND Statement of Result"
-                  url={req.documents.ndStatementOfResult.url}
-                />
-              )}
-              {req.documents.hndStatementOfResult && (
-                <DocLink
-                  label="HND Statement of Result"
-                  url={req.documents.hndStatementOfResult.url}
-                />
-              )}
-              {req.documents.itDischargeLetter && (
-                <DocLink
-                  label="IT Discharge Letter"
-                  url={req.documents.itDischargeLetter.url}
-                />
+              {/* Labels come from settings; any other key the record
+                  holds (e.g. from before a type switch) still shows. */}
+              {Object.entries(req.documents ?? {}).map(([key, doc]) =>
+                doc?.url ? (
+                  <DocLink
+                    key={key}
+                    label={
+                      institution.certificate.documents.find((d) => d.key === key)
+                        ?.label ?? DOC_FALLBACK_LABELS[key] ?? key
+                    }
+                    url={doc.url}
+                  />
+                ) : null,
               )}
             </div>
           </div>

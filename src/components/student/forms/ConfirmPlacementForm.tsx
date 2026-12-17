@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import { UploadCloud, CheckCircle, X } from "lucide-react";
 import CustomModal from "../../ui/CustomModal/CustomModal";
@@ -36,12 +37,13 @@ export default function ConfirmPlacementForm({
   isOpen,
   onClose,
 }: ConfirmPlacementFormProps) {
+  const { tl } = useInstitution();
   return (
     <CustomModal
       isOpen={isOpen}
       onClose={onClose}
       title="Request Placement"
-      subtitle="Provide details about your industrial attachment placement"
+      subtitle={`Provide details about your ${tl("training")} placement`}
       size="wide"
     >
       <ConfirmPlacementInner onClose={onClose} />
@@ -50,6 +52,7 @@ export default function ConfirmPlacementForm({
 }
 
 function ConfirmPlacementInner({ onClose }: { onClose: () => void }) {
+  const { t } = useInstitution();
   const [form, setForm] = useState(buildInitial);
   const [file, setFile] = useState<File | null>(null);
 
@@ -369,7 +372,7 @@ function ConfirmPlacementInner({ onClose }: { onClose: () => void }) {
 
           {/* ── Supervisor ── */}
           <div className="cp-section" style={{ marginTop: 24 }}>
-            <div className="cp-section-label">Industry Supervisor</div>
+            <div className="cp-section-label">{t("industrySupervisor")}</div>
             <div className="form-group">
               <label className="modal-label">
                 Supervisor Name <span className="req">*</span>

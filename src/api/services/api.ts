@@ -155,6 +155,14 @@ api.interceptors.response.use(
       }
     }
 
+    // Bank-details gate: a student must give bank details before anything else.
+    const body = error.response?.data as
+      | { bankDetailsRequired?: boolean }
+      | undefined;
+    if (error.response?.status === 403 && body?.bankDetailsRequired) {
+      window.dispatchEvent(new CustomEvent("siwes:bank-details-required"));
+    }
+
     return Promise.reject(error);
   },
 );
@@ -172,7 +180,7 @@ api.interceptors.response.use(
  * accusation rather than an explanation.
  */
 export const PERMISSION_DENIED_MESSAGE =
-  "You do not have permission for this. Contact the SIWES administrator.";
+  "You do not have permission for this. Contact the administrator.";
 
 /** True when the request failed because of the caller's role. */
 export const isForbidden = (error: unknown): boolean =>

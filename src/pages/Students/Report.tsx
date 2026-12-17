@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { useState } from "react";
 import {
   FileText,
@@ -39,6 +40,7 @@ function gradeClass(grade: string) {
 type Tab = "overview" | "preview" | "skills" | "report" | "evaluation";
 
 export default function Report() {
+  const { t, tl } = useInstitution();
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [expandedWeek, setExpandedWeek] = useState<string | null>(null);
   const [expandedChallenge, setExpandedChallenge] = useState<string | null>(
@@ -194,7 +196,7 @@ export default function Report() {
             <FileText size={20} />
           </div>
           <div>
-            <h2 className="page-title">IT Report</h2>
+            <h2 className="page-title">{t("trainingShort")} Report</h2>
             <p className="page-sub">
               AI-powered analysis of your clinical training performance
             </p>
@@ -305,8 +307,7 @@ export default function Report() {
             <EmptyState
               onGenerate={handleGenerate}
               generating={generating}
-              text=" Generate your AI-powered IT report to see your performance analysis,
-        skill breakdown, and professional growth summary. Overview of your SIWES experience"
+              text={`Generate your AI-powered ${t("trainingShort")} report to see your performance analysis, skill breakdown, and professional growth summary. Overview of your ${t("scheme")} experience`}
             />
           )}
         </div>
@@ -390,7 +391,7 @@ export default function Report() {
                   </span>
                 </div>
                 <div className="rp-score-meta">
-                  <div className="rp-score-title">Predicted IT Score</div>
+                  <div className="rp-score-title">Predicted {t("trainingShort")} Score</div>
                   <div className="rp-score-sub">
                     Based on {preview.currentLogbooks} logbook
                     {preview.currentLogbooks !== 1 ? "s" : ""} submitted
@@ -438,8 +439,7 @@ export default function Report() {
             <EmptyState
               onGenerate={handleGenerate}
               generating={generating}
-              text="Generate your AI-powered IT report to see your performance analysis,
-        skill breakdown, and professional growth summary. Overview of your ITMS experience"
+              text={`Generate your AI-powered ${t("trainingShort")} report to see your performance analysis, skill breakdown, and professional growth summary. Overview of your ITMS experience`}
             />
           )}
         </div>
@@ -780,8 +780,7 @@ export default function Report() {
             <EmptyState
               onGenerate={handleGenerate}
               generating={generating}
-              text="Generate your AI-powered IT report to see your performance analysis,
-        skill breakdown, and professional growth summary. Full report of your ITMS experience"
+              text={`Generate your AI-powered ${t("trainingShort")} report to see your performance analysis, skill breakdown, and professional growth summary. Full report of your ITMS experience`}
             />
           )}
         </div>
@@ -821,7 +820,7 @@ export default function Report() {
                 if (!schoolSide) return null;
                 return (
                   <CollapsibleCard
-                    title="School Evaluation"
+                    title={`${t("schoolSupervisor")} Evaluation`}
                     icon={<BookOpen size={16} />}
                   >
                     {schoolSide.ratings && (
@@ -859,7 +858,7 @@ export default function Report() {
                 if (!industrialSide) return null;
                 return (
                   <CollapsibleCard
-                    title="Industrial Evaluation"
+                    title={`${t("industrySupervisor")} Evaluation`}
                     icon={<Shield size={16} />}
                   >
                     {industrialSide.ratings && (
@@ -925,8 +924,8 @@ export default function Report() {
               </div>
               <h3 className="rp-empty-title">No Evaluation Yet</h3>
               <p className="rp-empty-sub">
-                Your school and industrial supervisors haven't submitted an
-                evaluation for this internship yet.
+                Your {tl("schoolSupervisor")} and {tl("industrySupervisor")}{" "}
+                haven't submitted an evaluation for this internship yet.
               </p>
             </div>
           )}
@@ -1041,6 +1040,7 @@ function EmptyState({
   generating?: boolean;
   text?: string;
 }) {
+  const { t } = useInstitution();
   return (
     <div className="rp-empty">
       <div className="rp-empty-icon">
@@ -1049,7 +1049,7 @@ function EmptyState({
       <h3 className="rp-empty-title">No Report Yet</h3>
       <p className="rp-empty-sub">
         {text ??
-          "Generate your AI-powered IT report to see your performance analysis, skill breakdown, and professional growth summary."}
+          `Generate your AI-powered ${t("trainingShort")} report to see your performance analysis, skill breakdown, and professional growth summary.`}
       </p>
       {onGenerate && (
         <button

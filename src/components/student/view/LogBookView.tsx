@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import CustomModal from "../../ui/CustomModal/CustomModal";
 import {
   useLogBookById,
@@ -67,6 +68,7 @@ function LogBookViewInner({
   id: string;
   onClose: () => void;
 }) {
+  const { t } = useInstitution();
   const { mutate: submit, isPending: submitting } = useSubmitLogBook();
   const { mutate: requestApproval, isPending: requesting } =
     useRequestLogbookApproval();
@@ -203,7 +205,9 @@ function LogBookViewInner({
       {/* ── Industrial Review ── */}
       {e.industrialReview?.comments && (
         <div className="lbv-section">
-          <h4 className="lbv-section-title">Industrial Supervisor's Review</h4>
+          <h4 className="lbv-section-title">
+            {t("industrySupervisor")}'s Review
+          </h4>
           <div className="lbv-review-card industrial">
             <StarRating value={e.industrialReview.rating ?? undefined} />
             <div
@@ -213,7 +217,7 @@ function LogBookViewInner({
               }}
             />
             <div className="lbv-review-footer">
-              <span className="lbv-reviewer">Industrial Supervisor</span>
+              <span className="lbv-reviewer">{t("industrySupervisor")}</span>
               {e.industrialReview.reviewedAt && (
                 <span className="lbv-review-date">
                   {formatDate(e.industrialReview.reviewedAt)}
@@ -229,7 +233,9 @@ function LogBookViewInner({
       {/* ── School Review ── */}
       {e.schoolReview?.comments && (
         <div className="lbv-section">
-          <h4 className="lbv-section-title">School Supervisor's Review</h4>
+          <h4 className="lbv-section-title">
+            {t("schoolSupervisor")}'s Review
+          </h4>
           <div className="lbv-review-card school">
             <div
               className="lbv-review-text"

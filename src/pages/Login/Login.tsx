@@ -1,11 +1,17 @@
+import { useInstitution } from "../../context/useInstitution";
+import { homeFor } from "../../routes/roleHome";
 import { useState, type FormEvent, type ChangeEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import "./Login.css";
 import { useLoginUser } from "../../hooks/useAuth";
 import { useAuth } from "../../context/useAuth";
 import { useSystemSettings } from "../../hooks/useSettings";
-import { resolveLogo, resolveName } from "../../utils/branding";
-import type { UserRole } from "../../api/types/auth";
+import {
+  emailPlaceholder,
+  institutionDomain,
+  resolveLogo,
+  resolveName,
+} from "../../utils/branding";
 import ForgotPassword from "../../components/auth/ForgotPassword";
 
 const ApexULanding = () => {
@@ -19,17 +25,10 @@ const ApexULanding = () => {
   const { isAuthenticated, user, isLoading } = useAuth();
   const { data: settingsData } = useSystemSettings();
   const settings = settingsData?.settings;
+  const { t } = useInstitution();
 
   if (!isLoading && isAuthenticated && user) {
-    const roleHome: Record<UserRole, string> = {
-      admin: "/admin/dashboard",
-      // Coordinators work inside the admin screens; the dashboard itself
-      // renders their own view, and admin-only controls are gated per screen.
-      coordinator: "/admin/dashboard",
-      school_supervisor: "/supervisor/dashboard",
-      student: "/student/dashboard",
-    };
-    return <Navigate to={roleHome[user.role] ?? "/"} replace />;
+    return <Navigate to={homeFor(user)} replace />;
   }
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -179,6 +178,9 @@ const ApexULanding = () => {
   ];
 
   const appName = resolveName(settings);
+  const training = t("training");
+  const scheme = t("scheme");
+  const institutionName = settings?.institution?.shortName || settings?.institution?.name;
   const logo = resolveLogo(settings);
   return (
     <div
@@ -200,11 +202,11 @@ const ApexULanding = () => {
         {/* HERO */}
         <section className="hero-section">
           <div>
-            <div className="nav-badge">AI-Powered SIWES Management System</div>
+            <div className="nav-badge">AI-Powered {scheme} Management System</div>
             <h1 className="hero-title">
-              Your Industrial
-              <br />
-              Training.
+              Your {training.split(" ").slice(0, -1).join(" ")}
+              {training.includes(" ") && <br />}
+              {training.split(" ").slice(-1)}.
               <br />
               <span className="hero-title-teal">Simplified.</span>
             </h1>
@@ -214,8 +216,9 @@ const ApexULanding = () => {
               and get supervisor sign-offs — all in one place.
             </p>
             <div style={{ marginBottom: "32px" }}>
+              {institutionDomain(settings) && (
               <a
-                href="https://fpno.edu.ng/"
+                href={`https://${institutionDomain(settings)}/`}
                 target="_blank"
                 rel="noreferrer"
                 className="hero-link-btn"
@@ -231,6 +234,7 @@ const ApexULanding = () => {
                   />
                 </svg>
               </a>
+              )}
             </div>
             <div className="avatar-group">
               <div className="avatar-stack">
@@ -292,7 +296,11 @@ const ApexULanding = () => {
               </div>
 
               <div className="login-card-title">Welcome back</div>
-              <div className="login-card-sub">Sign in to your SIWES account</div>
+              <div className="login-card-sub">
+                {institutionName
+                  ? `Sign in to your ${institutionName} account`
+                  : "Sign in to your account"}
+              </div>
 
               <form onSubmit={handleSubmit}>
                 <div className="form-group">
@@ -301,7 +309,7 @@ const ApexULanding = () => {
                     <input
                       type="email"
                       className="form-input"
-                      placeholder="you@fpno.edu.ng"
+                      placeholder={emailPlaceholder(settings)}
                       style={{ paddingRight: 40 }}
                       value={email}
                       onChange={(e: ChangeEvent<HTMLInputElement>) =>

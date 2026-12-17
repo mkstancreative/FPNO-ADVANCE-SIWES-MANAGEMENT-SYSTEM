@@ -1,7 +1,29 @@
 // ─── Auth Types ───────────────────────────────────────────────────────────────
 
 export type UserRole =
-  "student" | "admin" | "coordinator" | "school_supervisor";
+  | "student"
+  | "super_admin"
+  | "admin"
+  | "coordinator"
+  | "school_supervisor";
+
+/** What the backend says this account may do. Sent on login and /auth/me. */
+export interface UserPermissions {
+  /** Features page. */
+  manageFeatures: boolean;
+  /** Create/edit/reset/deactivate admin accounts. */
+  manageAdmins: boolean;
+  /** Staff accounts screen. */
+  manageCoordinators: boolean;
+}
+
+/** `super_admin` is NetPro's account: it can do everything an admin can. */
+export const isAdminLike = (u?: { role?: UserRole | string } | null): boolean =>
+  u?.role === "admin" || u?.role === "super_admin";
+
+/** Staff who work in the /admin screens. */
+export const isStaffRole = (u?: { role?: UserRole | string } | null): boolean =>
+  isAdminLike(u) || u?.role === "coordinator";
 
 export interface AuthUser {
   id: string;
@@ -14,6 +36,11 @@ export interface AuthUser {
   fullName?: string;
   role: UserRole;
   mustChangePassword?: boolean;
+  permissions?: UserPermissions;
+  /** Student is expected to give bank details at all. false → hide the section. */
+  bankDetailsApplicable?: boolean;
+  /** Applicable and not yet given → keep them on /bank-details. */
+  bankDetailsRequired?: boolean;
 }
 
 export interface LoginResponse {
@@ -78,6 +105,10 @@ export interface MeUserInfo {
   /** Composed by the API — already includes the middle name. */
   fullName?: string;
   role: UserRole;
+  mustChangePassword?: boolean;
+  permissions?: UserPermissions;
+  bankDetailsApplicable?: boolean;
+  bankDetailsRequired?: boolean;
 }
 
 export interface MeDepartment {

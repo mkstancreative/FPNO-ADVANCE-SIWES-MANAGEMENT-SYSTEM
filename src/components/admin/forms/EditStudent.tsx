@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import {
   displayName,
   middleNameError,
@@ -47,11 +48,6 @@ interface EditStudentProps {
   student: Student;
 }
 
-const PROGRAM_TYPES = ["ND", "HND"];
-const LEVELS_BY_TYPE: Record<string, string[]> = {
-  ND: ["ND1", "ND2"],
-  HND: ["HND1", "HND2"],
-};
 
 /** Flatten a student record into the form's complete shape. */
 function toForm(student: StudentDetail): StudentRecordForm {
@@ -129,6 +125,7 @@ function EditStudentForm({
   onClose: () => void;
   student: StudentDetail;
 }) {
+  const inst = useInstitution();
   const { data: departmentsData } = useDepartments();
   const { mutate: updateStudent, isPending } = useUpdateStudentRecord();
 
@@ -164,7 +161,7 @@ function EditStudentForm({
     setForm((prev) => {
       const program = { ...prev.program, [key]: value };
       // Switching program type invalidates the old level.
-      if (key === "type" && !LEVELS_BY_TYPE[value]?.includes(program.level)) {
+      if (key === "type" && !inst.levelsFor(value).includes(program.level)) {
         program.level = "";
       }
       return { ...prev, program };
@@ -212,11 +209,14 @@ function EditStudentForm({
   }, [departmentsData, form.department.name]);
 
   // Keep whatever the record already holds selectable, even if it's off-list.
-  const programTypeOptions = PROGRAM_TYPES.includes(form.program.type)
-    ? PROGRAM_TYPES
-    : [form.program.type, ...PROGRAM_TYPES].filter(Boolean);
+  const programTypeOptions = [
+    ...(form.program.type && !inst.findProgram(form.program.type)
+      ? [{ value: form.program.type, label: form.program.type }]
+      : []),
+    ...inst.programs.map((p) => ({ value: p.code, label: p.label })),
+  ];
 
-  const knownLevels = LEVELS_BY_TYPE[form.program.type] ?? [];
+  const knownLevels = inst.levelsFor(form.program.type);
   const levelOptions =
     form.program.level && !knownLevels.includes(form.program.level)
       ? [form.program.level, ...knownLevels]
@@ -278,7 +278,7 @@ function EditStudentForm({
             setConflict(
               getApiErrorMessage(
                 error,
-                "That email or registration number already belongs to another account.",
+                `That email or ${inst.tl("regNumber")} already belongs to another account.`,
               ),
             );
           }
@@ -454,7 +454,7 @@ function EditStudentForm({
           <div className="form-grid">
             <div className="form-group col-2">
               <label className="modal-label">
-                Registration Number <Required />
+                {inst.t("regNumber")} <Required />
               </label>
               <input
                 required
@@ -462,7 +462,11 @@ function EditStudentForm({
                 className="modal-input"
                 value={form.registrationNumber}
                 onChange={(e) => setField("registrationNumber", e.target.value)}
-                placeholder="e.g. FPO/CST/ND2/2024/007"
+                placeholder={
+                  inst.institution.registrationNumber.example
+                    ? `e.g. ${inst.institution.registrationNumber.example}`
+                    : undefined
+                }
               />
             </div>
             <div className="form-group col-2">
@@ -497,22 +501,24 @@ function EditStudentForm({
               />
             </div>
             <div className="form-group col-2">
-              <label className="modal-label">Program Type</label>
+              <label className="modal-label">{inst.t("program")}</label>
               <select
                 className="modal-input"
-                value={form.program.type}
+                value={
+                  inst.findProgram(form.program.type)?.code ?? form.program.type
+                }
                 onChange={(e) => setProgram("type", e.target.value)}
               >
-                <option value="">Select program</option>
-                {programTypeOptions.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
+                <option value="">Select {inst.tl("program")}</option>
+                {programTypeOptions.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
                   </option>
                 ))}
               </select>
             </div>
             <div className="form-group col-2">
-              <label className="modal-label">Level</label>
+              <label className="modal-label">{inst.t("level")}</label>
               <select
                 className="modal-input"
                 value={form.program.level}
@@ -520,7 +526,9 @@ function EditStudentForm({
                 disabled={!form.program.type}
               >
                 <option value="">
-                  {form.program.type ? "Select level" : "Select program first"}
+                  {form.program.type
+                    ? `Select ${inst.tl("level")}`
+                    : `Select ${inst.tl("program")} first`}
                 </option>
                 {levelOptions.map((l) => (
                   <option key={l} value={l}>

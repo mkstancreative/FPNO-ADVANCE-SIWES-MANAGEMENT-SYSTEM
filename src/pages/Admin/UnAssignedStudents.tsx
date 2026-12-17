@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { displayName } from "../../helpers/names";
 import { useState } from "react";
 import { Users, Zap } from "lucide-react";
@@ -25,6 +26,7 @@ interface FilterStates {
 }
 
 export default function UnAssignedStudents() {
+  const { t, tl } = useInstitution();
   const { openModal, closeModal } = useModal();
   const { canEdit } = usePermissions();
   const navigate = useNavigate();
@@ -109,7 +111,7 @@ export default function UnAssignedStudents() {
           <div>
             <h2 className="page-title">Unassigned Students</h2>
             <p className="page-sub">
-              Students whose department has no school supervisor yet
+              Students whose {tl("department")} has no {tl("schoolSupervisor")} yet
             </p>
           </div>
         </div>
@@ -129,7 +131,7 @@ export default function UnAssignedStudents() {
         <SearchInput
           value={filters.search}
           onChange={(val) => setField("search", val)}
-          placeholder="Search by name, reg. number…"
+          placeholder={`Search by name, ${tl("regNumber")}…`}
           onClear={handleReset}
         />
       </div>
@@ -147,9 +149,9 @@ export default function UnAssignedStudents() {
           name="batchId"
         />
         <SelectFilter
-          label="Department"
+          label={t("department")}
           options={[
-            { value: "", label: "All Departments" },
+            { value: "", label: `All ${t("department")}s` },
             ...(departments?.data.map((d) => ({ value: d, label: d })) ?? []),
           ]}
           value={filters.department}
@@ -157,9 +159,9 @@ export default function UnAssignedStudents() {
           name="department"
         />
         <SelectFilter
-          label="IT Status"
+          label={`${t("trainingShort")} Status`}
           options={[
-            { value: "", label: "All IT Status" },
+            { value: "", label: `All ${t("trainingShort")} Status` },
             { value: "seeking_placement", label: "Seeking Placement" },
             { value: "placed", label: "Placed" },
             { value: "completed", label: "Completed" },

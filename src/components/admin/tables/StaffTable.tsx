@@ -6,10 +6,16 @@ import StatusBadge from "../../ui/StatusBadge/StatusBadge";
 import ActionDropdown from "../../ui/ActionDropdown/ActionDropDown";
 import { useStaff } from "../../../hooks/useStaff";
 import { formatDate } from "../../../helpers/utilities";
-import type { StaffParams, StaffUser } from "../../../api/types/staff";
+import type {
+  StaffParams,
+  StaffRole,
+  StaffUser,
+} from "../../../api/types/staff";
+import { roleLabel } from "../../../helpers/institution";
 
 interface Props {
   search?: string;
+  role?: StaffRole;
   /** Undefined means "any" — the filter is off, not set to false. */
   isActive?: boolean;
   mustChangePassword?: boolean;
@@ -24,6 +30,7 @@ interface Props {
 
 export default function StaffTable({
   search,
+  role,
   isActive,
   mustChangePassword,
   page,
@@ -38,6 +45,7 @@ export default function StaffTable({
     page,
     limit,
     ...(search ? { search } : {}),
+    ...(role ? { role } : {}),
     ...(isActive === undefined ? {} : { isActive }),
     ...(mustChangePassword === undefined ? {} : { mustChangePassword }),
   };
@@ -59,7 +67,7 @@ export default function StaffTable({
 
   const columns: Column<StaffUser>[] = [
     {
-      header: "Coordinator",
+      header: "Name",
       render: (s) => {
         const fullName = displayName(s, "—");
         return (
@@ -83,7 +91,12 @@ export default function StaffTable({
     },
     {
       header: "Role",
-      render: (s) => <StatusBadge status={s.role || "coordinator"} />,
+      render: (s) => (
+        <StatusBadge
+          status={s.role || "coordinator"}
+          label={roleLabel(s.role || "coordinator")}
+        />
+      ),
     },
     {
       header: "Status",
@@ -105,7 +118,7 @@ export default function StaffTable({
               s.mustChangePassword ? "staff-pill--warn" : "staff-pill--ok"
             }`}
           >
-            {s.mustChangePassword ? "Change pending" : "Set"}
+            {s.mustChangePassword ? "Hasn't set a password yet" : "Set"}
           </span>
         ),
     },
@@ -115,7 +128,7 @@ export default function StaffTable({
         s.lastLogin ? (
           <span className="staff-td-nowrap">{formatDate(s.lastLogin)}</span>
         ) : (
-          <span className="staff-td-muted">Never</span>
+          <span className="staff-pill staff-pill--warn">Never signed in</span>
         ),
     },
     {
@@ -123,22 +136,31 @@ export default function StaffTable({
       render: (s) => (
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
           <ActionDropdown
+            // Every button comes from the row's server-sent flags.
             actions={[
               {
                 label: "View Details",
                 icon: <Eye size={13} />,
                 onClick: () => onView(s),
               },
-              {
-                label: "Edit Record",
-                icon: <UserRoundPen size={13} />,
-                onClick: () => onEdit(s),
-              },
-              {
-                label: "Reset Password",
-                icon: <KeyRound size={13} />,
-                onClick: () => onResetPassword(s),
-              },
+              ...(s.canEdit
+                ? [
+                    {
+                      label: "Edit Record",
+                      icon: <UserRoundPen size={13} />,
+                      onClick: () => onEdit(s),
+                    },
+                  ]
+                : []),
+              ...(s.canReset
+                ? [
+                    {
+                      label: "Reset Password",
+                      icon: <KeyRound size={13} />,
+                      onClick: () => onResetPassword(s),
+                    },
+                  ]
+                : []),
             ]}
           />
         </div>

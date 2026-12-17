@@ -1,12 +1,18 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import type { UserRole } from "../api/types/auth";
+import { BANK_DETAILS_PATH, homeFor } from "./roleHome";
 
 interface ProtectedRouteProps {
   allowedRoles?: UserRole[];
+  /** The bank-details screen itself must stay reachable while gated. */
+  allowWhileBankGated?: boolean;
 }
 
-export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
+export default function ProtectedRoute({
+  allowedRoles,
+  allowWhileBankGated,
+}: ProtectedRouteProps) {
   const { isAuthenticated, isLoading, user } = useAuth();
 
   if (isLoading) {
@@ -54,15 +60,17 @@ export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
 
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
     // Redirect to the user's home dashboard if they don't have the right role
-    const roleHome: Record<UserRole, string> = {
-      admin: "/admin/dashboard",
-      // Coordinators work inside the admin screens; the dashboard itself
-      // renders their own view, and admin-only controls are gated per screen.
-      coordinator: "/admin/dashboard",
-      school_supervisor: "/supervisor/dashboard",
-      student: "/student/dashboard",
-    };
-    return <Navigate to={roleHome[user.role] ?? "/"} replace />;
+    return <Navigate to={homeFor(user)} replace />;
+  }
+
+  // A student who owes bank details stays on that screen until they're in.
+  if (
+    user?.role === "student" &&
+    user.bankDetailsRequired &&
+    !user.mustChangePassword &&
+    !allowWhileBankGated
+  ) {
+    return <Navigate to={BANK_DETAILS_PATH} replace />;
   }
 
   return <Outlet />;

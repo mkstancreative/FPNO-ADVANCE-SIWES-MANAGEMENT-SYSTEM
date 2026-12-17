@@ -6,6 +6,9 @@ import SideBar from "./SideBar";
 import Footer from "./Footer";
 import type { NavSection } from "./types";
 import { useAuth } from "../../context/useAuth";
+import { usePermissions } from "../../hooks/usePermissions";
+import { isStaffRole } from "../../api/types/auth";
+import { roleLabel } from "../../helpers/institution";
 import { ADMIN_NAV } from "../../config/AdminNavConfig";
 import { STUDENT_NAV } from "../../config/SttudentNavConfig";
 import { SUPERVISOR_NAV } from "../../config/SuperviorNavConfig";
@@ -26,7 +29,7 @@ export default function DashBoardLayout({
 
   // Auto-select nav based on role — no layout needs to pass it manually
   const baseNav: NavSection[] =
-    user?.role === "admin" || user?.role === "coordinator"
+    isStaffRole(user)
       ? (ADMIN_NAV as NavSection[])
       : user?.role === "school_supervisor"
         ? (SUPERVISOR_NAV as NavSection[])
@@ -34,23 +37,30 @@ export default function DashBoardLayout({
 
   // Coordinators share the admin nav, minus the entries whose screens they
   // cannot use at all. Sections left empty by the filter drop out too.
-  const isAdmin = user?.role === "admin";
+  const perms = usePermissions();
+  const isAdmin = perms.canEdit;
   const nav: NavSection[] = useMemo(() => {
-    if (isAdmin) return baseNav;
     return baseNav
       .map((section) => ({
         ...section,
         items: section.items
-          .filter((item) => !item.adminOnly)
+          .filter((item) => isAdmin || !item.adminOnly)
+          .filter((item) => !item.requires || perms[item.requires])
           .map((item) =>
             item.children
-              ? { ...item, children: item.children.filter((c) => !c.adminOnly) }
+              ? {
+                  ...item,
+                  children: item.children.filter(
+                    (c) => isAdmin || !c.adminOnly,
+                  ),
+                }
               : item,
           )
           .filter((item) => !item.children || item.children.length > 0),
       }))
       .filter((section) => section.items.length > 0);
-  }, [baseNav, isAdmin]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseNav, isAdmin, perms.manageFeatures, perms.manageAdmins, perms.manageCoordinators]);
 
   // Sidebar collapsed state — persisted in localStorage
   const [collapsed, setCollapsed] = useState<boolean>(() => {
@@ -82,13 +92,7 @@ export default function DashBoardLayout({
   const userName = displayName(user, "User");
   const userInitials = nameInitials(user);
   const userRole =
-    user?.role === "admin"
-      ? "Administrator"
-      : user?.role === "coordinator"
-        ? "Coordinator"
-        : user?.role === "school_supervisor"
-          ? "Supervisor"
-          : "Student";
+    user?.role === "admin" ? "Administrator" : roleLabel(user?.role || "student");
 
   return (
     <div className={`dash-shell${collapsed ? " dash-shell--collapsed" : ""}`}>

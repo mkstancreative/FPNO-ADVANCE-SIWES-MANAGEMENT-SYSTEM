@@ -8,10 +8,11 @@ export default function SiteMeta() {
   const settings = data?.settings;
 
   useEffect(() => {
-    console.log("[SiteMeta] settings:", JSON.stringify(settings));
     if (!settings) return;
-    document.title = resolveName(settings);
-    console.log("[SiteMeta] set title to", resolveName(settings));
+    const short = settings.institution?.shortName;
+    document.title = short
+      ? `${resolveName(settings)} · ${short}`
+      : resolveName(settings);
 
     const favicon = document.querySelector<HTMLLinkElement>(
       "link[rel~='icon']",

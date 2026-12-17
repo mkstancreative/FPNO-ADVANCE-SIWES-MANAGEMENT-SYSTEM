@@ -91,9 +91,11 @@ interface StatusBadgeProps {
   status?: string;
   category?: string;
   type?: string;
+  /** Text to show instead of the raw status (colour still follows status). */
+  label?: string;
 }
 
-function StatusBadge({ status, category, type }: StatusBadgeProps) {
+function StatusBadge({ status, category, type, label }: StatusBadgeProps) {
   const value = status || category || type;
 
   const getStatusClass = (statusText?: string): string => {
@@ -106,7 +108,7 @@ function StatusBadge({ status, category, type }: StatusBadgeProps) {
 
   return (
     <span className={`status-badge ${getStatusClass(value)}`}>
-      <span>{String(value).replace(/_/g, " ")}</span>
+      <span>{label ?? String(value).replace(/_/g, " ")}</span>
     </span>
   );
 }

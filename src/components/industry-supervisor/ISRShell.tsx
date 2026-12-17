@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import React from "react";
 import { Layers } from "lucide-react";
 import { useSystemSettings } from "../../hooks/useSettings";
@@ -8,10 +9,8 @@ interface ShellProps {
   tag?: string;
 }
 
-export function ISRShell({
-  children,
-  tag = "Industry Supervisor Review",
-}: ShellProps) {
+export function ISRShell({ children, tag }: ShellProps) {
+  const { t } = useInstitution();
   const { data } = useSystemSettings();
   const appName = resolveName(data?.settings);
   return (
@@ -21,7 +20,9 @@ export function ISRShell({
           <Layers size={18} />
           {appName}
         </div>
-        <div className="isr-header-tag">{tag}</div>
+        <div className="isr-header-tag">
+          {tag ?? `${t("industrySupervisor")} Review`}
+        </div>
       </header>
       <main className="isr-main">{children}</main>
       <footer className="isr-footer">

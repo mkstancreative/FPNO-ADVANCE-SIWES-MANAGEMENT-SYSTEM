@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { Trash2 } from "lucide-react";
 import GeneralTable from "../../ui/GeneralTable/GeneralTable";
 import type { Column, TableMeta } from "../../ui/GeneralTable/GeneralTable";
@@ -35,6 +36,7 @@ export default function DiscountedStudentsTable({
   onLimitChange,
   onRemove,
 }: DiscountedStudentsTableProps) {
+  const { t } = useInstitution();
   const columns: Column<DiscountedStudent>[] = [
     {
       header: "S/N",
@@ -52,7 +54,7 @@ export default function DiscountedStudentsTable({
       ),
     },
     {
-      header: "Registration Number",
+      header: t("regNumber"),
       accessor: "registrationNumber",
     },
     {

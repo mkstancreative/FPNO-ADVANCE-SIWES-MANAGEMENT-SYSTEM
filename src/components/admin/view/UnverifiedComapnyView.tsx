@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import {
   Building,
   Phone,
@@ -26,6 +27,7 @@ export default function UnverifiedComapnyView({
   onClose,
   company,
 }: UnverifiedComapnyViewProps) {
+  const { t } = useInstitution();
   if (!company) return null;
 
   return (
@@ -118,11 +120,11 @@ export default function UnverifiedComapnyView({
               {company.onboardedBy?.student ? (
                 <>
                   <InfoRow
-                    label="Student Reg #"
+                    label={`Student ${t("regNumberShort")}`}
                     value={company.onboardedBy.student.registrationNumber}
                   />
                   <InfoRow
-                    label="Department"
+                    label={t("department")}
                     value={company.onboardedBy.student.department.name}
                   />
                   <div
@@ -160,7 +162,7 @@ export default function UnverifiedComapnyView({
           <div className="ucv-card">
             <div className="ucv-card-header">
               <Users size={14} color="var(--color-text-secondary)" />
-              <h3 className="ucv-card-title">Industrial Supervisors</h3>
+              <h3 className="ucv-card-title">{t("industrySupervisor")}s</h3>
             </div>
             <div className="ucv-supervisor-list">
               {company.supervisors && company.supervisors.length > 0 ? (
@@ -189,7 +191,7 @@ export default function UnverifiedComapnyView({
                     fontSize: 13,
                   }}
                 >
-                  No Industrial supervisors listed yet.
+                  No {t("industrySupervisor")}s listed yet.
                 </div>
               )}
             </div>

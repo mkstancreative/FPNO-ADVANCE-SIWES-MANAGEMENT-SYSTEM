@@ -1,3 +1,4 @@
+import { roleLabel } from "../../../helpers/institution";
 import { displayName } from "../../../helpers/names";
 import { IdCard, KeyRound, Mail, UserRoundPen } from "lucide-react";
 import CustomModal from "../../ui/CustomModal/CustomModal";
@@ -46,7 +47,12 @@ export default function StaffDetail({
     { label: "Phone", value: record.phone || "—" },
     {
       label: "Role",
-      value: <StatusBadge status={record.role || "coordinator"} />,
+      value: (
+        <StatusBadge
+          status={record.role || "coordinator"}
+          label={roleLabel(record.role || "coordinator")}
+        />
+      ),
     },
     {
       label: "Status",
@@ -84,13 +90,13 @@ export default function StaffDetail({
     <CustomModal
       isOpen={isOpen}
       onClose={onClose}
-      title="Coordinator"
+      title={roleLabel(record.role || "coordinator")}
       subtitle={fullName}
       icon={<IdCard size={16} />}
       size="medium"
       footer={
         <>
-          {onEdit && (
+          {onEdit && record.canEdit && (
             <button
               className="modal-cancel staff-detail-footer-btn"
               type="button"
@@ -100,7 +106,7 @@ export default function StaffDetail({
               Edit Record
             </button>
           )}
-          {onResetPassword && (
+          {onResetPassword && record.canReset && (
             <button
               className="modal-cancel staff-detail-footer-btn"
               type="button"

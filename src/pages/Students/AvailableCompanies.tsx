@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { useState } from "react";
 import { Building2 } from "lucide-react";
 import SearchInput from "../../components/ui/SearchInput/SearchInput";
@@ -23,6 +24,7 @@ interface AvailableCompaniesProps {
 export default function AvailableCompanies({
   source = "public",
 }: AvailableCompaniesProps) {
+  const { t } = useInstitution();
   const [filter, setFilter] = useState<FilterState>({
     search: "",
     state: "",
@@ -60,7 +62,8 @@ export default function AvailableCompanies({
             <div>
               <h2 className="page-title">Available Companies</h2>
               <p className="page-sub">
-                Browse verified companies accepting IT students for placement
+                Browse verified companies accepting {t("trainingShort")} students for
+                placement
               </p>
             </div>
           </div>

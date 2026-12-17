@@ -9,7 +9,18 @@ import {
   UserCheck,
   ShieldCheck,
   Download,
+  Landmark,
 } from "lucide-react";
+import { toast } from "react-toastify";
+import { getApiErrorMessage } from "../../api/services/api";
+import BankDetailsForm, {
+  BankDetailsCard,
+} from "../../components/shared/bank/BankDetailsForm";
+import {
+  useMyBankDetails,
+  useSubmitBankDetails,
+} from "../../hooks/useBankDetails";
+import { useInstitution } from "../../context/useInstitution";
 import { useAuth } from "../../context/useAuth";
 import { useGetMe } from "../../hooks/useAuth";
 import {
@@ -54,6 +65,59 @@ function Section({
         <span className="mp-section-title">{title}</span>
       </div>
       {children}
+    </div>
+  );
+}
+
+// ─── Bank Details ─────────────────────────────────────────────────────────────
+/**
+ * Rendered per the server's state: not applicable → nothing at all; not yet
+ * given → the one-time form; given → read-only with a pointer to the office.
+ */
+function BankSection({ surname }: { surname?: string }) {
+  const { user, setAuth } = useAuth();
+  const { tl } = useInstitution();
+  // Skip the request outright when login already said it doesn't apply.
+  const { data } = useMyBankDetails(user?.bankDetailsApplicable !== false);
+  const { mutate: submit, isPending } = useSubmitBankDetails();
+  const [serverError, setServerError] = useState("");
+  const state = data?.data;
+  if (!state?.applicable) return null;
+
+  return (
+    <div className="mp-card">
+      <Section icon={<Landmark size={15} />} title="Bank Details">
+        {state.provided && state.bankDetails ? (
+          <BankDetailsCard
+            details={state.bankDetails}
+            footer={
+              <p className="bank-note">
+                To change these, contact the {tl("office")}.
+              </p>
+            }
+          />
+        ) : state.editable ? (
+          <BankDetailsForm
+            surname={surname}
+            confirmStep
+            pending={isPending}
+            serverError={serverError}
+            onSubmit={(payload) => {
+              setServerError("");
+              submit(payload, {
+                onSuccess: () => {
+                  toast.success("Bank details saved.");
+                  if (user) setAuth({ ...user, bankDetailsRequired: false });
+                },
+                onError: (err) =>
+                  setServerError(
+                    getApiErrorMessage(err, "Could not save your bank details."),
+                  ),
+              });
+            }}
+          />
+        ) : null}
+      </Section>
     </div>
   );
 }
@@ -188,6 +252,7 @@ function EditProfileModal({
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function MyProfile() {
   const { user } = useAuth();
+  const { t, formatProgram } = useInstitution();
   const { data: meData, isLoading } = useGetMe();
   const [showEdit, setShowEdit] = useState(false);
   const [passportPhotoError, setPassportPhotoError] = useState(false);
@@ -303,9 +368,9 @@ export default function MyProfile() {
 
               {/* Core info */}
               <div className="mp-info-list">
-                <InfoRow label="Reg. No." value={profile?.registrationNumber} />
+                <InfoRow label={t("regNumberShort")} value={profile?.registrationNumber} />
                 <InfoRow
-                  label="Department"
+                  label={t("department")}
                   value={
                     profile?.department
                       ? `${profile.department.name} (${profile.department.code})`
@@ -313,14 +378,14 @@ export default function MyProfile() {
                   }
                 />
                 <InfoRow
-                  label="Program"
+                  label={t("program")}
                   value={
                     profile?.program
-                      ? `${profile.program.type} – ${profile.program.level}`
+                      ? formatProgram(profile.program.type, profile.program.level)
                       : undefined
                   }
                 />
-                <InfoRow label="Session" value={profile?.session} />
+                <InfoRow label={t("session")} value={profile?.session} />
                 <InfoRow label="Batch" value={profile?.batch?.name} />
               </div>
             </div>
@@ -330,7 +395,7 @@ export default function MyProfile() {
               {/* IT Period */}
               {profile?.itPeriod && (
                 <div className="mp-card">
-                  <Section icon={<CalendarDays size={15} />} title="IT Period">
+                  <Section icon={<CalendarDays size={15} />} title={`${t("trainingShort")} Period`}>
                     <div className="mp-info-list">
                       <InfoRow
                         label="Start Date"
@@ -496,6 +561,9 @@ export default function MyProfile() {
                   </Section>
                 </div>
               )}
+
+              {/* Bank details — absent entirely for self-registered students */}
+              <BankSection surname={user?.lastName} />
             </div>
           </div>
         )}

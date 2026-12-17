@@ -116,7 +116,7 @@ export default function RefundsAndBalances() {
             className="rb-resolve"
             onClick={() => setActive(row)}
             disabled={!canEdit}
-            title={canEdit ? undefined : ADMIN_ONLY_HINT}
+            title={canEdit ? undefined : ADMIN_ONLY_HINT()}
           >
             Mark settled
           </button>

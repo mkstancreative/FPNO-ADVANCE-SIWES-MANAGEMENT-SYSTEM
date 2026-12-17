@@ -66,7 +66,9 @@ export const useUpdateStaff = () => {
     // A 409 is handled in the form, which keeps the admin in place to fix the
     // email rather than throwing a toast at them and closing.
     onError: (err: unknown) => {
-      if (getApiErrorStatus(err) === 409) return;
+      // 400/403/409 carry a worded reason the form shows in place.
+      const status = getApiErrorStatus(err);
+      if (status === 400 || status === 403 || status === 409) return;
       toast.error(getApiErrorMessage(err, "Failed to update staff record."));
     },
   });

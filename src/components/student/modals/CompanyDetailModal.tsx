@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import {
   Building2,
   MapPin,
@@ -23,6 +24,7 @@ export default function CompanyDetailModal({
   onClose,
   company,
 }: Props) {
+  const { t } = useInstitution();
   return (
     <CustomModal
       isOpen={isOpen}
@@ -35,7 +37,7 @@ export default function CompanyDetailModal({
         {/* ── Verified banner ─────────────────────────────────────────── */}
         <div className="cdm-verified-banner">
           <CheckCircle2 size={14} />
-          Verified &amp; Accepting IT Students
+          Verified &amp; Accepting {t("trainingShort")} Students
         </div>
 
         {/* ── Info grid ───────────────────────────────────────────────── */}

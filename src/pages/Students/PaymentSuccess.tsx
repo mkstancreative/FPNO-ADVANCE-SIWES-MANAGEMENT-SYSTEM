@@ -1,3 +1,5 @@
+import { tl as termLower } from "../../helpers/institution";
+import { useInstitution } from "../../context/useInstitution";
 import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { AlertTriangle, ArrowRight, CheckCircle, XCircle } from "lucide-react";
@@ -41,6 +43,7 @@ type Outcome =
 
 const PaymentSuccess: React.FC = () => {
   const [searchParams] = useSearchParams();
+  const { tl } = useInstitution();
 
   // `flow` is set by the return URL the payment modal builds. Older links have
   // no flow at all, and those were always certificate payments.
@@ -74,7 +77,7 @@ const PaymentSuccess: React.FC = () => {
         kind: isOutstandingBalance(error) ? "balance" : "failed",
         message: getApiErrorMessage(
           error,
-          "We could not confirm this payment. Please contact the SIWES office.",
+          `We could not confirm this payment. Please contact the ${termLower("office")}.`,
         ),
       });
     };
@@ -150,8 +153,8 @@ const PaymentSuccess: React.FC = () => {
           <p>{outcome.message}</p>
           <div className="ps-note ps-note--warn">
             Your payment has been received and recorded. Your certificate
-            request stays open until the balance is settled — contact the SIWES
-            office rather than paying the same reference again.
+            request stays open until the balance is settled — contact the{" "}
+            {tl("office")} rather than paying the same reference again.
           </div>
           <div className="status-action-footer">
             <Link to={destination} className="btn-status-primary">
@@ -175,7 +178,7 @@ const PaymentSuccess: React.FC = () => {
           <p>{outcome.message}</p>
           <div className="ps-note">
             Bank transfers can take a few minutes to reflect. If you have been
-            debited, contact the SIWES office with your payment reference.
+            debited, contact the {tl("office")} with your payment reference.
           </div>
           <div className="status-action-footer">
             <Link to={destination} className="btn-status-primary">
@@ -201,8 +204,8 @@ const PaymentSuccess: React.FC = () => {
           <div className="ps-note ps-note--warn">
             You paid an invoice that had since been re-priced, so you are due a
             refund of <strong>₦{outcome.overpaid.toLocaleString()}</strong>.
-            Your request is paid and continues normally — the SIWES office will
-            contact you about the difference.
+            Your request is paid and continues normally — the {tl("office")}{" "}
+            will contact you about the difference.
           </div>
         )}
 

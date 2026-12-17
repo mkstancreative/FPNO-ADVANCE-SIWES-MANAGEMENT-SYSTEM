@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import React from "react";
 import { GraduationCap } from "lucide-react";
 import Spinner from "../../ui/Spinner/Spinner";
@@ -50,6 +51,7 @@ function feeDescription(fee: CertificateFeeData | null): string {
 export const CertificateStatusBanner: React.FC<
   CertificateStatusBannerProps
 > = ({ certificate, fee, itStatus, loadingCert, busy, onAction }) => {
+  const { t } = useInstitution();
   if (loadingCert) return null;
 
   // An existing request is the richer source; fall back to the fee endpoint for
@@ -65,12 +67,12 @@ export const CertificateStatusBanner: React.FC<
   if (!action && !locked) return null;
 
   const heading = locked
-    ? "Available After IT"
+    ? `Available After ${t("trainingShort")}`
     : certificate
       ? approvalLabel(certificate)
       : "Not Requested";
   const description = locked
-    ? "You can request your certificate once your IT is marked completed"
+    ? `You can request your certificate once your ${t("trainingShort")} is marked completed`
     : certificate
       ? nextActionDescription(certificate)
       : feeDescription(fee);
@@ -104,7 +106,7 @@ export const CertificateStatusBanner: React.FC<
         <div>
           <div style={{ fontWeight: 600, fontSize: "14px" }}>
             <span style={{ color: "var(--color-text-primary)" }}>
-              IT Certificate Status:{" "}
+              {t("trainingShort")} Certificate Status:{" "}
             </span>
             <span style={{ color: "var(--color-accent)" }}>{heading}</span>
           </div>

@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { displayName } from "../../../helpers/names";
 import { Eye, Pencil } from "lucide-react";
 import GeneralTable from "../../ui/GeneralTable/GeneralTable";
@@ -132,6 +133,7 @@ export default function AdminStudentsTable({
   hideActions = false,
   hideCheckbox = false,
 }: AdminStudentsTableProps) {
+  const { t, formatProgram } = useInstitution();
   const allSelected =
     students.length > 0 && students.every((s) => selectedIds.has(s._id));
   const someSelected = students.some((s) => selectedIds.has(s._id));
@@ -188,9 +190,9 @@ export default function AdminStudentsTable({
         );
       },
     },
-    { header: "Reg. Number", accessor: "registrationNumber" },
+    { header: t("regNumberShort"), accessor: "registrationNumber" },
     {
-      header: "Department",
+      header: t("department"),
       render: (row) => (
         <span>
           {row.department.name}{" "}
@@ -205,12 +207,12 @@ export default function AdminStudentsTable({
       ),
     },
     {
-      header: "Program",
-      render: (row) => `${row.program.type} — ${row.program.level}`,
+      header: t("program"),
+      render: (row) => formatProgram(row.program.type, row.program.level),
     },
-    { header: "Session", accessor: "session" },
+    { header: t("session"), accessor: "session" },
     {
-      header: "IT Status",
+      header: `${t("trainingShort")} Status`,
       render: (row) => <StatusBadge status={row.itStatus} />,
     },
     {
@@ -245,7 +247,7 @@ export default function AdminStudentsTable({
 
   const finalColumns = columns.filter((col, i) => {
     if (hideCheckbox && i === 0) return false;
-    if (hideSession && col.header === "Session") return false;
+    if (hideSession && col.header === t("session")) return false;
     if (hideActions && col.header === "Actions") return false;
     return true;
   });

@@ -10,6 +10,7 @@ import {
   ReceiptText,
   Scale,
   Settings2,
+  SlidersHorizontal,
   UserRoundCog,
   UsersRound,
 } from "lucide-react";
@@ -150,6 +151,13 @@ export const ADMIN_NAV = [
         icon: <Settings2 size={18} />,
         path: "/admin/settings",
         adminOnly: true,
+      },
+      {
+        label: "Features",
+        icon: <SlidersHorizontal size={18} />,
+        path: "/admin/features",
+        adminOnly: true,
+        requires: "manageFeatures",
       },
     ],
   },

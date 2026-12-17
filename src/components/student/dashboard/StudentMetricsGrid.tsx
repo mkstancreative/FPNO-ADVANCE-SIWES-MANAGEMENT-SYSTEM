@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import React from "react";
 import {
   CalendarCheck2,
@@ -70,6 +71,7 @@ export const StudentMetricsGrid: React.FC<StudentMetricsGridProps> = ({
   onDownloadReq,
   onCertificateAction,
 }) => {
+  const { t } = useInstitution();
   // Mirrors the status banner exactly, so the card and the banner can never
   // offer the student two different next steps.
   const rawCertAction = certificate
@@ -192,7 +194,7 @@ export const StudentMetricsGrid: React.FC<StudentMetricsGridProps> = ({
               : certAction
                 ? CERT_CARD_LINK[certAction]
                 : certLocked
-                  ? "Available after IT completion"
+                  ? `Available after ${t("trainingShort")} completion`
                   : "Not yet available"}
           </span>
         }
@@ -203,7 +205,7 @@ export const StudentMetricsGrid: React.FC<StudentMetricsGridProps> = ({
       />
       <KpiCard
         label="Request Form"
-        value="IT Placement"
+        value={`${t("trainingShort")} Placement`}
         sub={
           <span
             onClick={(e) => {

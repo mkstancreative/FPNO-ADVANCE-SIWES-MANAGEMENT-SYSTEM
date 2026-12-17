@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import {
   Briefcase,
   Calendar,
@@ -30,6 +31,7 @@ function InternshipCard({
   ) => void;
   onViewReport: (studentId: string, batchId: string, internshipId: string) => void;
 }) {
+  const { t } = useInstitution();
   const batch =
     internship.batch && typeof internship.batch === "object"
       ? (internship.batch as { _id: string; name: string; session: string })
@@ -53,7 +55,7 @@ function InternshipCard({
       <div className="si-card-body">
         {batch && (
           <div className="si-row">
-            <span className="si-label">Session</span>
+            <span className="si-label">{t("session")}</span>
             <span className="si-value">{batch.session}</span>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { useState } from "react";
 import { Award, Loader2, SlidersHorizontal, MessageSquare } from "lucide-react";
 import CustomModal from "../../ui/CustomModal/CustomModal";
@@ -124,6 +125,7 @@ export default function SubmitEvaluationForm({
   studentName,
   onSuccess,
 }: SubmitEvaluationFormProps) {
+  const { t } = useInstitution();
   const [ratings, setRatings] =
     useState<SchoolEvaluationRatings>(DEFAULT_RATINGS);
   const [comments, setComments] = useState("");
@@ -247,7 +249,7 @@ export default function SubmitEvaluationForm({
             <textarea
               className="modal-input"
               rows={4}
-              placeholder="Describe your overall assessment of the student's performance during the IT period…"
+              placeholder={`Describe your overall assessment of the student's performance during the ${t("trainingShort")} period…`}
               value={comments}
               onChange={(e) => setComments(e.target.value)}
               disabled={isPending}

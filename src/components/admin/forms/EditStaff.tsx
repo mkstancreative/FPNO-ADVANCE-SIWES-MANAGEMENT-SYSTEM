@@ -17,7 +17,9 @@ import type {
   StaffUser,
   UpdateStaffPayload,
   UpdateStaffResponse,
+  StaffRole,
 } from "../../../api/types/staff";
+import { roleLabel } from "../../../helpers/institution";
 
 interface Props {
   isOpen: boolean;
@@ -37,6 +39,7 @@ interface StaffRecordForm {
   lastName: string;
   email: string;
   phone: string;
+  role: StaffRole;
   isActive: boolean;
 }
 
@@ -48,6 +51,7 @@ function toForm(staff: StaffUser): StaffRecordForm {
     lastName: staff.lastName ?? "",
     email: staff.email ?? "",
     phone: staff.phone ?? "",
+    role: staff.role === "admin" ? "admin" : "coordinator",
     // An account with no flag from the backend is treated as active, which is
     // what every other screen assumes about a record it can see.
     isActive: staff.isActive ?? true,
@@ -64,7 +68,7 @@ export default function EditStaff({ isOpen, onClose, staff }: Props) {
       <CustomModal
         isOpen={isOpen}
         onClose={onClose}
-        title="Edit Coordinator"
+        title={`Edit ${roleLabel(staff.role)}`}
         subtitle={staff.email}
         icon={<UserRoundPen size={16} />}
         size="medium"
@@ -97,6 +101,9 @@ function EditStaffForm({
   staff: StaffUser;
 }) {
   const { mutate: updateStaff, isPending } = useUpdateStaff();
+  // Server-sent flags decide what this caller may change on this account.
+  const canChangeRole = staff.canChangeRole === true;
+  const canDeactivate = staff.canDeactivate !== false;
 
   const [initial] = useState<StaffRecordForm>(() => toForm(staff));
   const [form, setForm] = useState<StaffRecordForm>(initial);
@@ -123,6 +130,7 @@ function EditStaffForm({
       "lastName",
       "email",
       "phone",
+      "role",
       "isActive",
     ] as const;
     keys.forEach((key) => {
@@ -145,7 +153,10 @@ function EditStaffForm({
         onError: (error) => {
           // 409 means the email belongs to someone else. Keep the admin in the
           // form so they can correct it.
-          if (getApiErrorStatus(error) === 409) {
+          // 400 (own role/deactivate), 403 (admin-only) and 409 (email
+          // taken, last active admin) all carry a worded reason: show it here.
+          const status = getApiErrorStatus(error);
+          if (status === 400 || status === 403 || status === 409) {
             setConflict(
               getApiErrorMessage(
                 error,
@@ -208,7 +219,7 @@ function EditStaffForm({
     <CustomModal
       isOpen={isOpen}
       onClose={onClose}
-      title="Edit Coordinator"
+      title={`Edit ${roleLabel(staff.role)}`}
       subtitle={fullName}
       icon={<UserRoundPen size={16} />}
       size="medium"
@@ -270,7 +281,7 @@ function EditStaffForm({
               className="modal-input"
               value={form.email}
               onChange={(e) => setField("email", e.target.value)}
-              placeholder="nwachukwufaith@fpno.edu.ng"
+              placeholder="name@institution.edu.ng"
             />
           </div>
           <div className="form-group staff-edit-wide">
@@ -285,6 +296,21 @@ function EditStaffForm({
           </div>
         </div>
 
+        {canChangeRole && (
+          <div className="form-group" style={{ marginTop: 14 }}>
+            <label className="modal-label">Role</label>
+            <select
+              className="modal-input"
+              value={form.role}
+              onChange={(e) => setField("role", e.target.value as StaffRole)}
+            >
+              <option value="coordinator">{roleLabel("coordinator")}</option>
+              <option value="admin">{roleLabel("admin")}</option>
+            </select>
+          </div>
+        )}
+
+        {canDeactivate && (
         <div className="staff-edit-toggle">
           <Toggler
             checked={form.isActive}
@@ -295,11 +321,12 @@ function EditStaffForm({
             <div className="staff-edit-toggle-title">Account active</div>
             <div className="staff-edit-toggle-sub">
               {form.isActive
-                ? "This coordinator can sign in."
-                : "Sign-in is blocked. The account and its history are kept — this is not a deletion."}
+                ? "This account can sign in."
+                : "Sign-in is blocked and every session ends. The account and its history are kept — this is not a deletion."}
             </div>
           </div>
         </div>
+        )}
       </form>
     </CustomModal>
   );
@@ -378,7 +405,7 @@ function UpdateResult({
         {deactivated && (
           <div className="staff-edit-warn">
             <strong>Account deactivated</strong>
-            This coordinator can no longer sign in. Turn the account back on
+            This account can no longer sign in. Turn the account back on
             from this screen whenever you need to.
           </div>
         )}

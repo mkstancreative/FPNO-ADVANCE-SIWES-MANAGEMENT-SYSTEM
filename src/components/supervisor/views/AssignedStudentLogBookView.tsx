@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { displayName } from "../../../helpers/names";
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -92,6 +93,7 @@ function Skeleton() {
 // ─── Main ────────────────────────────────────────────────────────────────────
 
 export default function AssignedStudentLogBookView() {
+  const { t, formatProgram } = useInstitution();
   const { studentId = "", logbookId = "" } = useParams<{
     studentId: string;
     logbookId: string;
@@ -183,19 +185,19 @@ export default function AssignedStudentLogBookView() {
                 </span>
               </div>
               <div className="lbv2-sc-row">
-                <span className="lbv2-sc-label">Reg. Number</span>
+                <span className="lbv2-sc-label">{t("regNumberShort")}</span>
                 <span className="lbv2-sc-value lbv2-mono">
                   {student.registrationNumber}
                 </span>
               </div>
               <div className="lbv2-sc-row">
-                <span className="lbv2-sc-label">Program</span>
+                <span className="lbv2-sc-label">{t("program")}</span>
                 <span className="lbv2-sc-value">
-                  {student.program?.type} — {student.program?.level}
+                  {formatProgram(student.program?.type, student.program?.level)}
                 </span>
               </div>
               <div className="lbv2-sc-row">
-                <span className="lbv2-sc-label">Department</span>
+                <span className="lbv2-sc-label">{t("department")}</span>
                 <span className="lbv2-sc-value">
                   {student.department?.name}
                 </span>
@@ -290,7 +292,7 @@ export default function AssignedStudentLogBookView() {
           {/* ── Industrial Review ── */}
           {logbook.industrialReview?.comments && (
             <div className="lbv2-section">
-              <SectionTitle>Industrial Supervisor's Review</SectionTitle>
+              <SectionTitle>{t("industrySupervisor")}'s Review</SectionTitle>
               <div className="lbv2-industrial-review">
                 <StarRating
                   value={logbook.industrialReview.rating ?? undefined}
@@ -315,7 +317,7 @@ export default function AssignedStudentLogBookView() {
           {/* ── School Review ── */}
           {logbook.schoolReview?.comments && (
             <div className="lbv2-section">
-              <SectionTitle>School Supervisor's Review</SectionTitle>
+              <SectionTitle>{t("schoolSupervisor")}'s Review</SectionTitle>
               <div className="lbv2-school-review">
                 <div className="lbv2-school-review-box">
                   <div className="lbv2-school-review-head">
@@ -362,7 +364,7 @@ export default function AssignedStudentLogBookView() {
                   </span>
                 ) : logbook.status === "approved" ? (
                   <span className="lbv2-approved-note">
-                    <CheckCircle2 size={13} /> Industrial supervisor has
+                    <CheckCircle2 size={13} /> {t("industrySupervisor")} has
                     approved this logbook.
                   </span>
                 ) : (

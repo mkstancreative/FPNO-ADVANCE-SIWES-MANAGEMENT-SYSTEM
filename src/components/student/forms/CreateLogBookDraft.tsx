@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { useState, type FormEvent } from "react";
 import CustomModal from "../../ui/CustomModal/CustomModal";
 import { useCreateLogBook, useUpdateLogBook } from "../../../hooks/useLogBooks";
@@ -54,6 +55,7 @@ export default function CreateLogBookDraft({
   logbook,
   internshipId,
 }: CreateLogBookDraftProps) {
+  const { tl } = useInstitution();
   const isEdit = !!logbook;
 
   // Fetch the full entry when editing — done here so the inner form
@@ -109,7 +111,7 @@ export default function CreateLogBookDraft({
         isOpen={isOpen}
         onClose={onClose}
         title={`Edit Week ${logbook!.weekNumber} Entry`}
-        subtitle="Update your weekly IT training activities"
+        subtitle={`Update your weekly ${tl("training")} activities`}
         icon={<Pencil size={16} />}
         size="wide"
       >
@@ -130,8 +132,8 @@ export default function CreateLogBookDraft({
       }
       subtitle={
         isEdit
-          ? "Update your weekly IT training activities"
-          : "Record your weekly IT training activities"
+          ? `Update your weekly ${tl("training")} activities`
+          : `Record your weekly ${tl("training")} activities`
       }
       icon={isEdit ? <Pencil size={16} /> : <BookOpen size={16} />}
       size="wide"

@@ -1,5 +1,6 @@
 import { useAuth } from "../context/useAuth";
-import type { UserRole } from "../api/types/auth";
+import { isAdminLike, type UserRole } from "../api/types/auth";
+import { t } from "../helpers/institution";
 
 /**
  * What the signed-in user is allowed to do.
@@ -15,8 +16,16 @@ import type { UserRole } from "../api/types/auth";
  */
 export interface Permissions {
   role?: UserRole;
+  /** Admin or super admin. */
   isAdmin: boolean;
+  isSuperAdmin: boolean;
   isCoordinator: boolean;
+  /** Features page — super admin only. */
+  manageFeatures: boolean;
+  /** Create/edit/reset admins — super admin only. */
+  manageAdmins: boolean;
+  /** Staff accounts screen. */
+  manageCoordinators: boolean;
   /**
    * The one gate. True for admins only. Gate on this rather than discovering
    * the limit by firing a request and catching the 403 — the 403 is a backstop,
@@ -28,11 +37,19 @@ export interface Permissions {
 export const usePermissions = (): Permissions => {
   const { user } = useAuth();
   const role = user?.role;
+  const adminLike = isAdminLike(user);
+  const p = user?.permissions;
   return {
     role,
-    isAdmin: role === "admin",
+    isAdmin: adminLike,
+    isSuperAdmin: role === "super_admin",
     isCoordinator: role === "coordinator",
-    canEdit: role === "admin",
+    canEdit: adminLike,
+    // Prefer what the server sent; fall back to the role for a cached user
+    // stored before permissions existed.
+    manageFeatures: p?.manageFeatures ?? role === "super_admin",
+    manageAdmins: p?.manageAdmins ?? role === "super_admin",
+    manageCoordinators: p?.manageCoordinators ?? adminLike,
   };
 };
 
@@ -41,5 +58,5 @@ export const usePermissions = (): Permissions => {
  * coordinator can see that the screen has the action and that their role is
  * what is withholding it.
  */
-export const ADMIN_ONLY_HINT =
-  "Only an administrator can do this. Contact the SIWES administrator.";
+export const ADMIN_ONLY_HINT = () =>
+  `Only an administrator can do this. Contact the ${t("scheme")} administrator.`;

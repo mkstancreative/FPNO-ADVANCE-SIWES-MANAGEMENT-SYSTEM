@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { isStaffRole } from "../../../api/types/auth";
 import { useAuth } from "../../../context/useAuth";
 import "./NotificationCenter.css";
 import { useNotifications } from "../../../context";
@@ -111,7 +112,7 @@ export const NotificationCenter: React.FC<{ onClose?: () => void }> = ({
 
   const { user } = useAuth();
   const rolePrefix =
-    user?.role === "admin"
+    isStaffRole(user)
       ? "/admin"
       : user?.role === "student"
         ? "/student"

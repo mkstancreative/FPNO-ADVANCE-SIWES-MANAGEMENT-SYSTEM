@@ -10,6 +10,8 @@ import type {
 } from "../../../api/types/batch";
 import { Layers } from "lucide-react";
 import "./BatchForm.css";
+import { useInstitution } from "../../../context/useInstitution";
+import { getInstitution } from "../../../helpers/institution";
 
 interface BatchFormProps {
   isOpen: boolean;
@@ -17,11 +19,6 @@ interface BatchFormProps {
   editing?: Batch | null;
 }
 
-const PROGRAMS: Program[] = ["ND", "HND"];
-const PROGRAM_LEVELS: Record<Program, Level[]> = {
-  ND: ["ND1", "ND2"],
-  HND: ["HND1", "HND2"],
-};
 
 function toDateInput(iso?: string) {
   if (!iso) return "";
@@ -43,11 +40,13 @@ function buildInitial(editing?: Batch | null): BatchPayload {
       },
     };
   }
+  // Start on the institution's first programme; the level is picked by hand.
+  const first = getInstitution().programs[0];
   return {
     name: "",
     session: "",
-    program: "ND",
-    level: "ND1",
+    program: first?.code ?? "",
+    level: "",
     itPeriod: { name: "", startDate: "", endDate: "" },
   };
 }
@@ -61,6 +60,13 @@ export default function BatchForm({
   const { mutate: create, isPending: creating } = useCreateBatch();
   const { mutate: update, isPending: updating } = useUpdateBatch();
   const isPending = creating || updating;
+  const { programs, levelsFor, findProgram, t, institution } = useInstitution();
+  // A record can hold a programme later removed from the list: still show it.
+  const known = findProgram(form.program);
+  const levels = levelsFor(form.program);
+  const levelOptions =
+    form.level && !levels.includes(form.level) ? [form.level, ...levels] : levels;
+  const sampleLevel = programs[0]?.levels.at(-1) ?? "";
 
   const set = (field: string, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -76,7 +82,8 @@ export default function BatchForm({
     setForm((prev) => ({
       ...prev,
       program: p,
-      level: PROGRAM_LEVELS[p][0],
+      // A level only exists inside its own programme.
+      level: "",
     }));
   };
 
@@ -142,7 +149,7 @@ export default function BatchForm({
           </label>
           <input
             className="modal-input"
-            placeholder="e.g. ND2 IT Batch A"
+            placeholder={`e.g. ${sampleLevel} ${institution.terms.trainingShort} Batch A`}
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
             required
@@ -152,7 +159,7 @@ export default function BatchForm({
         {/* ── Session ── */}
         <div className="form-group col-2">
           <label className="modal-label">
-            Session <span>*</span>
+            {t("session")} <span>*</span>
           </label>
           <input
             className="modal-input"
@@ -166,7 +173,7 @@ export default function BatchForm({
         {/* ── Program + Level ── */}
         <div className="form-group col-2">
           <label className="modal-label">
-            Program <span>*</span>
+            {t("program")} <span>*</span>
           </label>
           <select
             className="modal-input"
@@ -174,24 +181,31 @@ export default function BatchForm({
             onChange={(e) => handleProgramChange(e.target.value as Program)}
             required
           >
-            {PROGRAMS.map((p) => (
-              <option key={p} value={p}>
-                {p}
+            {!known && form.program && (
+              <option value={form.program}>{form.program}</option>
+            )}
+            {programs.map((p) => (
+              <option key={p.code} value={p.code}>
+                {p.name ? `${p.label} — ${p.name}` : p.label}
               </option>
             ))}
           </select>
         </div>
         <div className="form-group col-2">
           <label className="modal-label">
-            Level <span>*</span>
+            {t("level")} <span>*</span>
           </label>
           <select
             className="modal-input"
             value={form.level}
             onChange={(e) => set("level", e.target.value as Level)}
+            disabled={!form.program}
             required
           >
-            {PROGRAM_LEVELS[form.program].map((l) => (
+            <option value="" disabled>
+              Select {t("level").toLowerCase()}
+            </option>
+            {levelOptions.map((l) => (
               <option key={l} value={l}>
                 {l}
               </option>
@@ -222,7 +236,9 @@ export default function BatchForm({
         </div>
 
         {/* ── IT Period ── */}
-        <div className="section-title-divider">IT Period</div>
+        <div className="section-title-divider">
+          {t("trainingShort")} Period
+        </div>
 
         <div className="form-group col-2">
           <label className="modal-label">

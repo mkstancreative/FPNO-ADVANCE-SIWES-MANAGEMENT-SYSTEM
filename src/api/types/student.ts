@@ -1,3 +1,4 @@
+import type { BankDetails } from "./bankDetails";
 import type { Supervisor } from "./supervisor";
 // ─── Student Types ────────────────────────────────────────────────────────────
 
@@ -116,6 +117,10 @@ export interface StudentDetail extends Student {
   };
   guarantor?: Guarantor;
   logbookStats?: LogbookStats;
+  /** false → hide the bank section entirely (self-registered). */
+  bankDetailsApplicable?: boolean;
+  /** null when not yet given. Only on this detail endpoint. */
+  bankDetails?: BankDetails | null;
 }
 
 export interface StudentDetailResponse {

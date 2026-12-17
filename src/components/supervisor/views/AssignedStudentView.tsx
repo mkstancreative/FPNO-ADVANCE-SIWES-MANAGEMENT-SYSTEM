@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { displayName, nameInitials } from "../../../helpers/names";
 import React from "react";
 import {
@@ -117,6 +118,7 @@ export default function AssignedStudentView({
   onClose,
   studentId,
 }: AssignedStudentViewProps) {
+  const { t, formatProgram } = useInstitution();
   const { data: response, isLoading } = useStudentDetail(studentId);
   const { data: evaluationsResp } = useStudentEvaluations(studentId);
 
@@ -211,20 +213,20 @@ export default function AssignedStudentView({
             {/* Academic Details */}
             <Section title="Academic Details" icon={<BookOpen size={14} />}>
               <InfoRow
-                label="Department"
+                label={t("department")}
                 value={`${s.department.name} (${s.department.code})`}
               />
               <InfoRow
-                label="Program"
-                value={`${s.program.type} — ${s.program.level}`}
+                label={t("program")}
+                value={formatProgram(s.program.type, s.program.level)}
               />
-              <InfoRow label="Session" value={s.session} />
+              <InfoRow label={t("session")} value={s.session} />
               <InfoRow label="Batch" value={s.batch?.name} />
             </Section>
 
             {/* IT Period */}
             {s.itPeriod && (
-              <Section title="IT Period" icon={<BarChart2 size={14} />}>
+              <Section title={`${t("trainingShort")} Period`} icon={<BarChart2 size={14} />}>
                 <InfoRow
                   label="Start Date"
                   value={formatDate(s.itPeriod.startDate)}
@@ -280,7 +282,7 @@ export default function AssignedStudentView({
             {/* Industrial Supervisor */}
             {s.supervisors?.industrial && (
               <Section
-                title="Industrial Supervisor"
+                title={t("industrySupervisor")}
                 icon={<Shield size={14} />}
               >
                 <InfoRow label="Name" value={s.supervisors.industrial.name} />

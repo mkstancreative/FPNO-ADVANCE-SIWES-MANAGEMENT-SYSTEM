@@ -1,3 +1,4 @@
+import { roleLabel } from "../../../helpers/institution";
 import { displayName } from "../../../helpers/names";
 import { useState, type FormEvent } from "react";
 import {
@@ -69,7 +70,7 @@ export default function AdminResetUserPassword({
       ? nameParts[nameParts.length - 1][0].toUpperCase()
       : "";
   const roleText =
-    typeof user.role === "string" ? user.role.replace(/_/g, " ") : "";
+    typeof user.role === "string" ? roleLabel(user.role) : "";
   const userId = user.userId || user.id || user._id || "";
 
   const validate = (): boolean => {

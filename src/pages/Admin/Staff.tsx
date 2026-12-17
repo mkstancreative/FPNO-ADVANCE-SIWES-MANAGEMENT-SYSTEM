@@ -10,7 +10,8 @@ import EditStaff from "../../components/admin/forms/EditStaff";
 import StaffDetail from "../../components/admin/view/StaffDetail";
 import AdminResetUserPassword from "../../components/admin/forms/AdminResetUserPassword";
 import { useModal } from "../../context/ModalContext";
-import type { StaffUser } from "../../api/types/staff";
+import type { StaffRole, StaffUser } from "../../api/types/staff";
+import { roleLabel, tl } from "../../helpers/institution";
 import type { AdminUserLookupItem } from "../../api/types/adminUser";
 
 /**
@@ -22,6 +23,7 @@ type TriState = "" | "true" | "false";
 
 interface FilterState {
   search: string;
+  role: "" | StaffRole;
   isActive: TriState;
   mustChangePassword: TriState;
   page: number;
@@ -30,6 +32,7 @@ interface FilterState {
 
 const INITIAL_FILTER: FilterState = {
   search: "",
+  role: "",
   isActive: "",
   mustChangePassword: "",
   page: 1,
@@ -50,6 +53,7 @@ const toLookupItem = (staff: StaffUser): AdminUserLookupItem => ({
   role: staff.role ?? "coordinator",
   isActive: staff.isActive,
   mustChangePassword: staff.mustChangePassword,
+  canReset: staff.canReset,
 });
 
 export default function Staff() {
@@ -107,12 +111,12 @@ export default function Staff() {
           <div>
             <h2 className="page-title">Staff</h2>
             <p className="page-sub">
-              Create and manage SIWES coordinator accounts
+              Create and manage {tl("coordinator")} and admin accounts
             </p>
           </div>
         </div>
         <div className="page-header-right">
-          <AddButton text="Add Coordinator" onClick={openCreate} />
+          <AddButton text="Add Staff" onClick={openCreate} />
         </div>
       </div>
 
@@ -128,6 +132,17 @@ export default function Staff() {
 
       {/* ── Select Filters ── */}
       <div className="filter-selects-block">
+        <SelectFilter
+          label="Role"
+          name="role"
+          value={filter.role}
+          onChange={(value) => setField("role", value as FilterState["role"])}
+          options={[
+            { value: "", label: "Any Role" },
+            { value: "admin", label: roleLabel("admin") },
+            { value: "coordinator", label: roleLabel("coordinator") },
+          ]}
+        />
         <SelectFilter
           label="Status"
           name="isActive"
@@ -159,6 +174,7 @@ export default function Staff() {
       <div className="table-wrapper">
         <StaffTable
           search={filter.search}
+          role={filter.role || undefined}
           isActive={toBool(filter.isActive)}
           mustChangePassword={toBool(filter.mustChangePassword)}
           page={filter.page}

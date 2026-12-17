@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { type PendingEvaluation } from "../../../api/types/schoolSupervisor";
 import ActionDropdown, {
   type Action,
@@ -65,6 +66,7 @@ export default function StudentEvaluationTable({
   onPageChange,
   onLimitChange,
 }: StudentEvaluationTableProps) {
+  const { t } = useInstitution();
   const allSelected =
     data.length > 0 && data.every((r) => selectedIds.includes(r.student._id));
 
@@ -97,11 +99,11 @@ export default function StudentEvaluationTable({
       ),
     },
     {
-      header: "Department",
+      header: t("department"),
       render: (row) => row.student.department,
     },
     {
-      header: "IT Status",
+      header: `${t("trainingShort")} Status`,
       render: (row) => <StatusBadge status={row.itStatus} />,
     },
     {

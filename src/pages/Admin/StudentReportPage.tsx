@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useStudentReport, useAiScoreBreakdown } from "../../hooks/useStudents";
 import {
@@ -96,6 +97,7 @@ function AdminScoreBreakdown({ data }: { data: AdminBreakdownData }) {
 }
 
 export default function StudentReportPage() {
+  const { t, tl } = useInstitution();
   const { id, studentId } = useParams<{ id?: string; studentId?: string }>();
   const resolvedId = id || studentId || "";
   const [searchParams] = useSearchParams();
@@ -136,9 +138,11 @@ export default function StudentReportPage() {
             <FileText size={20} />
           </div>
           <div>
-            <h2 className="page-title">{studentName}'s IT Report</h2>
+            <h2 className="page-title">
+              {studentName}'s {t("trainingShort")} Report
+            </h2>
             <p className="page-sub">
-              AI-generated industrial training performance analysis
+              AI-generated {tl("training")} performance analysis
             </p>
           </div>
         </div>
@@ -149,7 +153,7 @@ export default function StudentReportPage() {
         <section className="srm-section">
           <div className="srm-section-label">
             <BookOpen size={14} />
-            Full IT Report
+            Full {t("trainingShort")} Report
           </div>
           {loadingReport ? (
             <ReportSkeleton />
@@ -158,7 +162,9 @@ export default function StudentReportPage() {
               report={report as Parameters<typeof FullReportBody>[0]["report"]}
             />
           ) : (
-            <EmptyReportState message="No IT report has been generated for this student yet." />
+            <EmptyReportState
+              message={`No ${t("trainingShort")} report has been generated for this student yet.`}
+            />
           )}
         </section>
 

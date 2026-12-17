@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { nameInitials } from "../../helpers/names";
 import {
   BookOpen,
@@ -24,6 +25,7 @@ import { useAuth } from "../../context/useAuth";
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────
 export default function DashBoardSupervisor() {
+  const { t } = useInstitution();
   const { user } = useAuth();
   const { data: resp, isLoading } = useSupervisorDashboard();
 
@@ -58,7 +60,7 @@ export default function DashBoardSupervisor() {
   return (
     <div className="db-page">
       <DashboardBanner
-        greeting="School Supervisor Portal"
+        greeting={`${t("schoolSupervisor")} Portal`}
         name={`Hello, ${firstName}!`}
         meta={`${sup.departments.join(", ")} · ${sup.specialization}`}
         badge={
@@ -103,7 +105,7 @@ export default function DashBoardSupervisor() {
           <KpiCard
             label="Completed"
             value={completedStudents}
-            sub="IT fully finished"
+            sub={`${t("trainingShort")} fully finished`}
             icon={<CheckCircle2 size={18} />}
             color="green"
             trend={completedStudents > 0 ? "✓" : "—"}

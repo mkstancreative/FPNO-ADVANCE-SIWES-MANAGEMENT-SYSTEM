@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { ClipboardList } from "lucide-react";
 import { ProgressRing, InfoPanel } from "../../shared/dashboard/DashboardKit";
 import type {
@@ -16,6 +17,7 @@ export const ProgressSection: React.FC<ProgressSectionProps> = ({
   evaluation,
   fmt,
 }) => {
+  const { t } = useInstitution();
   return (
     <div className="db-panels">
       <div className="db-ring-card">
@@ -32,7 +34,9 @@ export const ProgressSection: React.FC<ProgressSectionProps> = ({
           </div>
         </div>
         <div className="db-ring-card__info">
-          <div className="db-ring-card__title">IT Duration Progress</div>
+          <div className="db-ring-card__title">
+            {t("trainingShort")} Duration Progress
+          </div>
           <div className="db-ring-card__rows">
             <div className="db-ring-card__row">
               <span className="db-ring-card__row-lbl">Start Date</span>
@@ -73,7 +77,7 @@ export const ProgressSection: React.FC<ProgressSectionProps> = ({
         iconColor="purple"
         rows={[
           {
-            label: "Industrial Supervisor",
+            label: t("industrySupervisor"),
             value: evaluation?.industrialSubmitted ? (
               <span style={{ color: "#10b981", fontWeight: 600 }}>
                 ✓ Submitted
@@ -83,7 +87,7 @@ export const ProgressSection: React.FC<ProgressSectionProps> = ({
             ),
           },
           {
-            label: "School Supervisor",
+            label: t("schoolSupervisor"),
             value: evaluation?.schoolSubmitted ? (
               <span style={{ color: "#10b981", fontWeight: 600 }}>
                 ✓ Submitted

@@ -506,3 +506,13 @@ input[type="date"].crm-input {
   line-height: 1.45;
   color: #b91c1c;
 }
+
+.crm-doc-item--missing .crm-upload-box {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+.crm-doc-item--missing .crm-label::after {
+  content: " — missing";
+  color: #ef4444;
+  font-weight: 600;
+}

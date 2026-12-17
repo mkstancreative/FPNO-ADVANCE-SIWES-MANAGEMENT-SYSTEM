@@ -1,3 +1,4 @@
+import { findProgram, t } from "../../../helpers/institution";
 import { Edit2, Zap, Archive, Trash2, UserPlus } from "lucide-react";
 import GeneralTable from "../../ui/GeneralTable/GeneralTable";
 import "../forms/BatchForm.css";
@@ -84,15 +85,15 @@ export default function BatchesTable({
       accessor: "name",
     },
     {
-      header: "Session",
+      header: t("session"),
       accessor: "session",
     },
     {
-      header: "Program",
-      accessor: "program",
+      header: t("program"),
+      render: (row) => findProgram(row.program)?.label ?? row.program,
     },
     {
-      header: "Level",
+      header: t("level"),
       accessor: "level",
     },
     {

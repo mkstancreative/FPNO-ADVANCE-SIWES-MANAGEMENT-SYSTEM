@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { nameInitials } from "../../helpers/names";
 import { useNavigate } from "react-router-dom";
 import {
@@ -47,6 +48,7 @@ const CERT_WINDOW = { startDate: "2020-01-01", endDate: "2099-12-31" };
  * context.
  */
 export default function DashBoardCoordinator() {
+  const { t } = useInstitution();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: resp, isLoading } = useAdminDashboard();
@@ -208,7 +210,7 @@ export default function DashBoardCoordinator() {
             color="teal"
           />
           <KpiCard
-            label="Active IT"
+            label={`Active ${t("trainingShort")}`}
             value={students.active}
             sub="Currently interning"
             icon={<TrendingUp size={18} />}
@@ -217,7 +219,7 @@ export default function DashBoardCoordinator() {
           <KpiCard
             label="Completed"
             value={students.completed}
-            sub="Finished their IT"
+            sub={`Finished their ${t("trainingShort")}`}
             icon={<CheckCircle2 size={18} />}
             color="green"
           />

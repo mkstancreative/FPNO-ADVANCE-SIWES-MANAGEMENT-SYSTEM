@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { displayName, nameInitials } from "../../helpers/names";
 import React from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
@@ -108,6 +109,7 @@ function SkeletonLoader() {
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
 export default function AssignedStudentPage() {
+  const { t, formatProgram } = useInstitution();
   const { studentId = "" } = useParams<{ studentId: string }>();
   const [searchParams] = useSearchParams();
   const batchId = searchParams.get("batchId") ?? undefined;
@@ -230,20 +232,20 @@ export default function AssignedStudentPage() {
             {/* Academic Details */}
             <Section title="Academic Details" icon={<BookOpen size={14} />}>
               <InfoRow
-                label="Department"
+                label={t("department")}
                 value={`${s.department.name} (${s.department.code})`}
               />
               <InfoRow
-                label="Program"
-                value={`${s.program.type} — ${s.program.level}`}
+                label={t("program")}
+                value={formatProgram(s.program.type, s.program.level)}
               />
-              <InfoRow label="Session" value={s.session} />
+              <InfoRow label={t("session")} value={s.session} />
               <InfoRow label="Batch" value={s.batch?.name} />
             </Section>
 
             {/* IT Period */}
             {s.itPeriod && (
-              <Section title="IT Period" icon={<BarChart2 size={14} />}>
+              <Section title={`${t("trainingShort")} Period`} icon={<BarChart2 size={14} />}>
                 <InfoRow
                   label="Start Date"
                   value={formatDate(s.itPeriod.startDate)}
@@ -299,7 +301,7 @@ export default function AssignedStudentPage() {
             {/* Industrial Supervisor */}
             {s.supervisors?.industrial && (
               <Section
-                title="Industrial Supervisor"
+                title={t("industrySupervisor")}
                 icon={<Shield size={14} />}
               >
                 <InfoRow label="Name" value={s.supervisors.industrial.name} />

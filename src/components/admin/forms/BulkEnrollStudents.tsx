@@ -1,3 +1,4 @@
+import { getInstitution, t } from "../../../helpers/institution";
 import { displayName } from "../../../helpers/names";
 import { useState } from "react";
 import { UserPlus } from "lucide-react";
@@ -188,7 +189,7 @@ export default function BulkEnrollStudents({
           {(
             [
               { key: "studentIds", label: "Pick Students" },
-              { key: "registrationNumbers", label: "Reg. Numbers" },
+              { key: "registrationNumbers", label: `${t("regNumberShort")}s` },
               { key: "sourceBatchId", label: "Roll Over a Batch" },
             ] as { key: Mode; label: string }[]
           ).map((t) => (
@@ -248,11 +249,11 @@ export default function BulkEnrollStudents({
 
         {mode === "registrationNumbers" && (
           <div className="form-group">
-            <label className="modal-label">Registration Numbers</label>
+            <label className="modal-label">{t("regNumber")}s</label>
             <textarea
               className="modal-input"
               rows={4}
-              placeholder="ND/22/001, ND/22/002 (comma or newline separated)"
+              placeholder={`${getInstitution().registrationNumber.example || "…"}, … (comma or newline separated)`}
               value={regNumbersText}
               onChange={(e) => setRegNumbersText(e.target.value)}
             />

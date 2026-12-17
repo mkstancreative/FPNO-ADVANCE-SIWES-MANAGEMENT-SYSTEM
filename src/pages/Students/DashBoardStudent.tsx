@@ -1,3 +1,5 @@
+import { formatProgram } from "../../helpers/institution";
+import { useInstitution } from "../../context/useInstitution";
 import { displayName } from "../../helpers/names";
 import { CheckCircle2, TrendingUp } from "lucide-react";
 import { useCallback, useMemo, useEffect } from "react";
@@ -49,6 +51,7 @@ import { useAuth } from "../../context/useAuth";
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────
 export default function DashBoardStudent() {
+  const { t } = useInstitution();
   const [searchParams, setSearchParams] = useSearchParams();
   const { selectedInternshipId } = useInternship();
   const { user } = useAuth();
@@ -436,7 +439,11 @@ export default function DashBoardStudent() {
             certData?.student.registrationNumber || student.registrationNumber
           }
           department={certData?.student.department.name || student.department}
-          program={certData?.student.program.type || student.program}
+          program={
+            certData?.student.program.type
+              ? formatProgram(certData.student.program.type)
+              : student.program
+          }
           graduationDate={
             certData?.graduationDate
           }
@@ -530,7 +537,7 @@ export default function DashBoardStudent() {
         <div>
           <SectionHead
             title="My Progress"
-            sub="Real-time SIWES tracking"
+            sub={`Real-time ${t("scheme")} tracking`}
             icon={<TrendingUp size={16} />}
             color="teal"
           />

@@ -1,0 +1,22 @@
+.bank-form { display: flex; flex-direction: column; gap: 14px; }
+.bank-req { color: #ef4444; }
+.bank-mono { font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.04em; }
+.bank-error { margin-top: 5px; font-size: 12.5px; color: #dc2626; }
+.bank-error--banner { margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); line-height: 1.5; }
+.bank-warn { margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: #b45309; }
+.bank-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.bank-actions .modal-submit { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 140px; }
+.bank-confirm { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.55; color: var(--color-text-primary); background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); }
+.bank-confirm svg { flex-shrink: 0; color: #b45309; margin-top: 1px; }
+.bank-summary { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; font-size: 13.5px; }
+.bank-summary dt { color: var(--color-text-muted); }
+.bank-summary dd { margin: 0; font-weight: 600; color: var(--color-text-primary); word-break: break-word; }
+.bank-card { display: flex; flex-direction: column; gap: 12px; }
+.bank-note { font-size: 12.5px; color: var(--color-text-muted); line-height: 1.5; }
+.bank-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--color-bg-primary); }
+.bank-page-card { width: 100%; max-width: 480px; padding: 28px; border-radius: 14px; background: var(--color-bg-secondary); border: 1px solid var(--color-border); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); }
+.bank-page-card h1 { margin: 0 0 6px; font-size: 19px; color: var(--color-text-primary); }
+.bank-page-card > p { margin: 0 0 18px; font-size: 13px; line-height: 1.6; color: var(--color-text-muted); }
+.bank-page-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.bank-page-top img { height: 36px; }
+.bank-link-btn { background: none; border: none; color: var(--color-text-muted); font-size: 12.5px; cursor: pointer; text-decoration: underline; }

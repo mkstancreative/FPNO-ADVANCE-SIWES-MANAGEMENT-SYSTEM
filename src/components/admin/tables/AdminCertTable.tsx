@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { displayName } from "../../../helpers/names";
 import React from "react";
 import GeneralTable from "../../ui/GeneralTable/GeneralTable";
@@ -54,6 +55,7 @@ const AdminCertTable: React.FC<AdminCertTableProps> = ({
   selectedIds,
   onSelectionChange,
 }) => {
+  const { t, formatProgram } = useInstitution();
   const selectableRequests = requests.filter(
     (r) => r.approvalStatus === "pending",
   );
@@ -119,13 +121,13 @@ const AdminCertTable: React.FC<AdminCertTableProps> = ({
       },
     },
     {
-      header: "Department",
+      header: t("department"),
       accessor: "student.department.name",
     },
     {
-      header: "Level",
+      header: t("level"),
       render: (req) =>
-        `${req.student.program.type} ${req.student.program.level}`,
+        formatProgram(req.student.program.type, req.student.program.level),
     },
     {
       header: "Graduation",

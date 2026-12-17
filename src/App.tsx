@@ -4,7 +4,9 @@ import {
   Routes,
   Route,
   Navigate,
+  useNavigate,
 } from "react-router-dom";
+import { BANK_DETAILS_PATH } from "./routes/roleHome";
 import { Suspense, lazy } from "react";
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
@@ -13,7 +15,11 @@ import ResetPassword from "./components/auth/ResetPassword";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AuthProvider from "./context/AuthProvider";
 import { ModalProvider } from "./context/ModalProvider";
-import { NotificationsProvider, InternshipProvider } from "./context";
+import {
+  NotificationsProvider,
+  InternshipProvider,
+  InstitutionProvider,
+} from "./context";
 import { NotificationPopupContainer } from "./components/ui/NotificationPopup";
 import ChangePassword from "./components/shared/forms/ChangePassword";
 import SiteMeta from "./components/layout/SiteMeta";
@@ -34,17 +40,28 @@ const SupervisorEvaluate = lazy(
 const VerifyCertificate = lazy(
   () => import("./pages/Students/VerifyCertificate/VerifyCertificate"),
 );
+const BankDetailsPage = lazy(
+  () => import("./pages/Students/BankDetails/BankDetailsPage"),
+);
 const NotFound = lazy(() => import("./pages/NotFound/NotFound"));
 
 const GlobalAuthModals = () => {
-  const { user, setAuth } = useAuth();
+  const { user, setAuth, refreshUser } = useAuth();
+  const navigate = useNavigate();
 
   if (!user) return null;
 
   return (
     <ChangePassword
       isOpen={!!user.mustChangePassword}
-      onSuccess={() => setAuth({ ...user, mustChangePassword: false })}
+      onSuccess={async () => {
+        setAuth({ ...user, mustChangePassword: false });
+        // Now bankDetailsRequired is meaningful for a brand-new student.
+        const fresh = await refreshUser();
+        if (fresh?.role === "student" && fresh.bankDetailsRequired) {
+          navigate(BANK_DETAILS_PATH, { replace: true });
+        }
+      }}
     />
   );
 };
@@ -89,6 +106,7 @@ const PageLoader = () => (
 function App() {
   return (
     <Router>
+      <InstitutionProvider fallback={<PageLoader />}>
       <AuthProvider>
         <SiteMeta />
         <GlobalAuthModals />
@@ -136,7 +154,7 @@ function App() {
                     <Route
                       element={
                         <ProtectedRoute
-                          allowedRoles={["admin", "coordinator"]}
+                          allowedRoles={["super_admin", "admin", "coordinator"]}
                         />
                       }
                     >
@@ -148,6 +166,21 @@ function App() {
                       path="/coordinator/*"
                       element={<Navigate to="/admin/dashboard" replace />}
                     />
+
+                    {/* ── Student bank-details gate ─────────────────────────── */}
+                    <Route
+                      element={
+                        <ProtectedRoute
+                          allowedRoles={["student"]}
+                          allowWhileBankGated
+                        />
+                      }
+                    >
+                      <Route
+                        path="/bank-details"
+                        element={<BankDetailsPage />}
+                      />
+                    </Route>
 
                     {/* ── Student ──────────────────────────────────────────── */}
                     <Route
@@ -177,6 +210,7 @@ function App() {
           </NotificationsProvider>
         </InternshipProvider>
       </AuthProvider>
+      </InstitutionProvider>
     </Router>
   );
 }

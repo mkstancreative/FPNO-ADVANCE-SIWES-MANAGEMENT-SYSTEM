@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { nameInitials } from "../../helpers/names";
 import {
   BookOpen,
@@ -27,6 +28,7 @@ import { useAuth } from "../../context/useAuth";
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────
 export default function DashBoardAdmin() {
+  const { t } = useInstitution();
   const { user } = useAuth();
   const { data: resp, isLoading } = useAdminDashboard();
   const { data: settingsResp } = useSystemSettings();
@@ -137,7 +139,7 @@ export default function DashBoardAdmin() {
             color="blue"
           />
           <KpiCard
-            label="Active IT"
+            label={`Active ${t("trainingShort")}`}
             value={students.active}
             sub="Currently interning"
             icon={<TrendingUp size={18} />}
@@ -148,7 +150,7 @@ export default function DashBoardAdmin() {
           <KpiCard
             label="Completed"
             value={students.completed}
-            sub="IT fully completed"
+            sub={`${t("trainingShort")} fully completed`}
             icon={<CheckCircle2 size={18} />}
             color="green"
             trend={`${placementRate}% placed`}
@@ -305,7 +307,7 @@ export default function DashBoardAdmin() {
           iconColor="purple"
           rows={[
             {
-              label: "School Supervisors",
+              label: `${t("schoolSupervisor")}s`,
               value: (
                 <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <span
@@ -328,7 +330,7 @@ export default function DashBoardAdmin() {
               ),
             },
             {
-              label: "Industrial Supervisors",
+              label: `${t("industrySupervisor")}s`,
               value: (
                 <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <span

@@ -1,3 +1,5 @@
+import { getInstitution, getSettings } from "../../../helpers/institution";
+import { emailPlaceholder } from "../../../utils/branding";
 import { useMemo, useState, type FormEvent } from "react";
 import { UserRoundPen } from "lucide-react";
 import CustomModal from "../../ui/CustomModal/CustomModal";
@@ -232,7 +234,7 @@ export default function EditSupervisor({ isOpen, onClose, supervisor }: Props) {
               className="modal-input"
               value={form.email}
               onChange={(e) => setField("email", e.target.value)}
-              placeholder="okafor.emmae@fpno.edu.ng"
+              placeholder={emailPlaceholder(getSettings(), "okafor.emma")}
             />
           </div>
           <div className="form-group">
@@ -252,7 +254,7 @@ export default function EditSupervisor({ isOpen, onClose, supervisor }: Props) {
               className="modal-input"
               value={form.staffId}
               onChange={(e) => setField("staffId", e.target.value)}
-              placeholder="FPN/CS/001"
+              placeholder={`${getInstitution().shortName || "STAFF"}/CS/001`}
             />
           </div>
           <div className="form-group">

@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { displayName } from "../../../helpers/names";
 import { useState } from "react";
 import { CheckCircle, XCircle, AlertCircle } from "lucide-react";
@@ -23,6 +24,7 @@ export default function VerifyPlacements({
   onClose,
   placements,
 }: Props) {
+  const { t } = useInstitution();
   const [decision, setDecision] = useState<Decision>("");
   const [notes, setNotes] = useState("");
   const [result, setResult] = useState<BulkVerifyResponse | null>(null);
@@ -231,7 +233,7 @@ export default function VerifyPlacements({
               <span className="vp-dept">{placement.department} Dept.</span>
             </div>
             <div className="vp-section">
-              <label>Industrial Supervisor</label>
+              <label>{t("industrySupervisor")}</label>
               <p>{placement.industrialSupervisor.name}</p>
               <span className="vp-sub">
                 {placement.industrialSupervisor.email} •{" "}

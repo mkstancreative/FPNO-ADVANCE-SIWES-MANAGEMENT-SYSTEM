@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import React from "react";
 import { Building2, UserCheck, GraduationCap } from "lucide-react";
 import type {
@@ -16,6 +17,7 @@ export const FinalDetailsSection: React.FC<FinalDetailsSectionProps> = ({
   supervisors,
   fmt,
 }) => {
+  const { t } = useInstitution();
   return (
     <div className="db-panels">
       <div
@@ -136,7 +138,7 @@ export const FinalDetailsSection: React.FC<FinalDetailsSectionProps> = ({
                 color: "var(--color-text-primary)",
               }}
             >
-              Industrial Supervisor
+              {t("industrySupervisor")}
             </h4>
             <p
               style={{
@@ -224,7 +226,7 @@ export const FinalDetailsSection: React.FC<FinalDetailsSectionProps> = ({
                 color: "var(--color-text-primary)",
               }}
             >
-              School Supervisor
+              {t("schoolSupervisor")}
             </h4>
             <p
               style={{
@@ -244,7 +246,9 @@ export const FinalDetailsSection: React.FC<FinalDetailsSectionProps> = ({
               fontSize: "13px",
             }}
           >
-            <span style={{ color: "var(--color-text-muted)" }}>Department</span>
+            <span style={{ color: "var(--color-text-muted)" }}>
+              {t("department")}
+            </span>
             <span style={{ fontWeight: 600 }}>
               {supervisors.school?.department ?? "—"}
             </span>

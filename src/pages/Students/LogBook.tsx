@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { useState } from "react";
 import { useModal } from "../../context/ModalContext";
 import type { LogBookListItem, LogBookStatus } from "../../api/types/logbook";
@@ -35,6 +36,7 @@ const WEEK_OPTIONS = [
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function LogBook() {
+  const { tl } = useInstitution();
   const { openModal, closeModal } = useModal();
   const { selectedInternshipId } = useInternship();
 
@@ -92,7 +94,7 @@ export default function LogBook() {
             <div>
               <h2 className="page-title">Log Book</h2>
               <p className="page-sub">
-                Record and manage your weekly IT training activities
+                Record and manage your weekly {tl("training")} activities
               </p>
             </div>
           </div>

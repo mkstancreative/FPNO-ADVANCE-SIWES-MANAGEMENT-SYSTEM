@@ -1,3 +1,5 @@
+import { getInstitution, getSettings } from "../../../helpers/institution";
+import { emailPlaceholder } from "../../../utils/branding";
 import {
   middleNameError,
   MIDDLE_NAME_MAX_LENGTH,
@@ -437,7 +439,7 @@ export default function UploadSupervisors({ isOpen, onClose }: Props) {
               required
               value={form.email}
               onChange={(e) => setField("email", e.target.value)}
-              placeholder="okafor.emmae@fpno.edu.ng"
+              placeholder={emailPlaceholder(getSettings(), "okafor.emma")}
             />
           </div>
 
@@ -465,7 +467,7 @@ export default function UploadSupervisors({ isOpen, onClose }: Props) {
                 required
                 value={form.staffId}
                 onChange={(e) => setField("staffId", e.target.value)}
-                placeholder="FPN/CS/001"
+                placeholder={`${getInstitution().shortName || "STAFF"}/CS/001`}
               />
             </div>
           </div>

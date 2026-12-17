@@ -14,6 +14,8 @@ export type NavItem = {
   children?: NavChild[];
   /** Hidden from coordinators — the screen behind it is admin-only. */
   adminOnly?: boolean;
+  /** Shown only when `user.permissions[requires]` is true. */
+  requires?: "manageFeatures" | "manageAdmins" | "manageCoordinators";
 };
 
 export type NavSection = {

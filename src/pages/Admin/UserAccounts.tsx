@@ -1,3 +1,4 @@
+import { roleLabel, t, tl } from "../../helpers/institution";
 import { displayName } from "../../helpers/names";
 import { useEffect, useState } from "react";
 import { KeyRound, Search, UsersRound } from "lucide-react";
@@ -72,12 +73,12 @@ export default function UserAccounts() {
       ),
     },
     {
-      header: "Reg. Number",
+      header: t("regNumberShort"),
       render: (u) => u.registrationNumber || "—",
     },
     {
       header: "Role",
-      render: (u) => <StatusBadge status={u.role} />,
+      render: (u) => <StatusBadge status={u.role} label={roleLabel(u.role)} />,
     },
     {
       header: "Status",
@@ -136,7 +137,7 @@ export default function UserAccounts() {
           value={search}
           onChange={setSearch}
           onClear={() => setSearch("")}
-          placeholder="Search by name, email, or registration number…"
+          placeholder={`Search by name, email, or ${tl("regNumber")}…`}
         />
         <ResetButton
           onClick={() => {
@@ -154,7 +155,7 @@ export default function UserAccounts() {
             <h3>Search for a user</h3>
             <p>
               Type at least {MIN_QUERY} characters — a name, an email address,
-              or a registration number — to look up an account.
+              or a {tl("regNumber")} — to look up an account.
             </p>
           </div>
         ) : isError ? (

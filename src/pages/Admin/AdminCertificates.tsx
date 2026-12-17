@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { useState } from "react";
 import type { AdminCertificateRequest } from "../../api/types/certificate";
 import {
@@ -58,6 +59,7 @@ interface BulkResult {
 }
 
 export default function AdminCertificates() {
+  const { t } = useInstitution();
   const { openModal, closeModal } = useModal();
   const [filters, setFilters] = useState<FilterStates>(INITIAL_FILTERS);
 
@@ -139,7 +141,7 @@ export default function AdminCertificates() {
         confirmText="Reject All"
         variant="danger"
         showInput={true}
-        inputPlaceholder="e.g. Incomplete documentation, SIWES logbook not verified..."
+        inputPlaceholder={`e.g. Incomplete documentation, ${t("scheme")} logbook not verified...`}
         isLoading={rejecting}
         onConfirm={(reason) => {
           if (!reason?.trim()) {

@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { UserRound } from "lucide-react";
 import AddButton from "../../components/ui/AddButton/AddButton";
 import SearchInput from "../../components/ui/SearchInput/SearchInput";
@@ -22,6 +23,7 @@ interface FilterState {
 }
 
 export default function SupervisorPage() {
+  const { t, tl } = useInstitution();
   const { openModal, closeModal } = useModal();
   const { canEdit } = usePermissions();
   const { data: departmentsData } = useDepartments();
@@ -66,7 +68,7 @@ export default function SupervisorPage() {
 
   // Institution department catalogue, merged with anything the API reports.
   const departmentOptions = [
-    { value: "", label: "All Departments" },
+    { value: "", label: `All ${t("department")}s` },
     ...buildDepartmentOptions(departmentsData?.data),
   ];
 
@@ -81,7 +83,7 @@ export default function SupervisorPage() {
           <div>
             <h2 className="page-title">Supervisors</h2>
             <p className="page-sub">
-              Manage school supervisors in the institution
+              Manage {tl("schoolSupervisor")}s in the {tl("institution")}
             </p>
           </div>
         </div>
@@ -103,7 +105,7 @@ export default function SupervisorPage() {
       {/* ── Select Filters ── */}
       <div className="filter-selects-block">
         <SelectFilter
-          label="Department"
+          label={t("department")}
           options={departmentOptions}
           value={filter.department}
           onChange={(value) => setField("department", value)}

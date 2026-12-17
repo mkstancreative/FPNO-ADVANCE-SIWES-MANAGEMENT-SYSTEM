@@ -6,8 +6,10 @@ export type BatchStatus =
   | "in_progress"
   | "completed"
   | "archived";
-export type Program = "ND" | "HND";
-export type Level = "ND1" | "ND2" | "HND1" | "HND2";
+/** Programme code from settings (`institution.programs[].code`), e.g. "ND", "BSC". */
+export type Program = string;
+/** Level from the programme's `levels`, e.g. "ND1", "300L", "Year 2". */
+export type Level = string;
 
 export interface ITPeriod {
   name: string;

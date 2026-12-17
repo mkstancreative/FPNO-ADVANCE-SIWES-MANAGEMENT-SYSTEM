@@ -1,3 +1,4 @@
+import { homeFor } from "../routes/roleHome";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -61,20 +62,8 @@ export const useLoginUser = () => {
       // ── If the user needs to change their password, a global modal will catch them.
       // We navigate to their respective dashboards normally.
 
-      switch (user.role) {
-        case "admin":
-          navigate("/admin/dashboard", { replace: true });
-          break;
-        case "coordinator":
-          navigate("/coordinator/dashboard", { replace: true });
-          break;
-        case "school_supervisor":
-          navigate("/supervisor/dashboard", { replace: true });
-          break;
-        case "student":
-        default:
-          navigate("/student/dashboard", { replace: true });
-      }
+      // Order: password change (global modal) → bank details → dashboard.
+      navigate(homeFor(user), { replace: true });
 
       // Toast fires after navigate — it will render on the new route
       toast.success(`Welcome back, ${user.firstName}! 👋`);
@@ -187,7 +176,7 @@ export const useRegisterStudent = () => {
       );
 
       // Student is the only role that registers via this endpoint
-      navigate("/student/dashboard", { replace: true });
+      navigate(homeFor(user), { replace: true });
     },
     onError: (error: unknown) => {
       toast.error(

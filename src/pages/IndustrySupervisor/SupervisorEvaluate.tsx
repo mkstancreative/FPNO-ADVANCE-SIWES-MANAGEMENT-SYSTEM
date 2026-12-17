@@ -1,3 +1,4 @@
+import { useInstitution } from "../../context/useInstitution";
 import { useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import {
@@ -229,6 +230,7 @@ function TotalScoreRing({ total }: { total: number }) {
 // ── Summary Stats Panel ───────────────────────────────────────────────────────
 
 function SummaryPanel({ summary }: { summary: ISEvalSummary }) {
+  const { t } = useInstitution();
   const consistencyColor =
     summary.consistencyRate >= 80
       ? "#10b981"
@@ -238,7 +240,7 @@ function SummaryPanel({ summary }: { summary: ISEvalSummary }) {
 
   return (
     <ISRSection
-      title="Student IT Performance Summary"
+      title={`Student ${t("trainingShort")} Performance Summary`}
       icon={<TrendingUp size={15} />}
     >
       <div className="isr-stats" style={{ marginBottom: 14 }}>

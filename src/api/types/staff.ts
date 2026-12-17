@@ -15,15 +15,24 @@ export interface StaffUser {
   /** Composed by the API — already includes the middle name. */
   name?: string;
   phone?: string;
-  /** "coordinator" for everything this screen creates; admins can appear too. */
-  role?: string;
+  /** "coordinator" or "admin". The super admin is never listed. */
+  role?: StaffRole;
   isActive?: boolean;
   /** True until the holder replaces the password the backend issued. */
   mustChangePassword?: boolean;
   lastLogin?: string | null;
   createdAt?: string;
   updatedAt?: string;
+  /** Per-row action flags from the server — drive every button from these. */
+  canEdit?: boolean;
+  canChangeRole?: boolean;
+  canDeactivate?: boolean;
+  canReset?: boolean;
+  /** Detail endpoint only. */
+  activity?: { certificatesApproved?: number; hasLoggedIn?: boolean };
 }
+
+export type StaffRole = "coordinator" | "admin";
 
 export interface StaffListResponse {
   success: boolean;
@@ -47,6 +56,7 @@ export interface StaffDetailResponse {
  */
 export interface StaffParams {
   search?: string;
+  role?: StaffRole;
   isActive?: boolean;
   mustChangePassword?: boolean;
   page?: number;
@@ -67,6 +77,8 @@ export interface UpdateStaffPayload {
   lastName?: string;
   email?: string;
   phone?: string;
+  /** Super admin only, never on yourself. */
+  role?: StaffRole;
   /** Deactivating blocks sign-in without deleting the account or its history. */
   isActive?: boolean;
 }
@@ -83,6 +95,7 @@ export interface UpdateStaffResponse {
   message?: string;
   data?: StaffUser & {
     changes?: StaffRecordChange[];
+    sessionsRevoked?: boolean | number;
   };
 }
 
@@ -94,6 +107,9 @@ export interface NewStaffUser {
   middleName?: string;
   lastName: string;
   email: string;
+  phone?: string;
+  /** Defaults to coordinator. Only the super admin may send "admin". */
+  role?: StaffRole;
 }
 
 /** The endpoint is bulk-only: even one coordinator goes in as a single-item array. */
@@ -117,6 +133,7 @@ export interface CreatedStaffAccount {
   /** Composed by the API — already includes the middle name. */
   name?: string;
   email: string;
+  role?: StaffRole;
   /**
    * The first password, if the backend hands it back. The exact spelling is
    * unconfirmed, so `readStaffPassword` checks the likely ones rather than
@@ -139,6 +156,7 @@ export interface CreateStaffResponse {
         created?: CreatedStaffAccount[];
         users?: CreatedStaffAccount[];
         errors?: CreateStaffError[];
+        skipped?: { email?: string; reason?: string; error?: string }[];
       }
     | CreatedStaffAccount[];
 }
@@ -167,7 +185,15 @@ export const readCreateStaffResult = (
   const created = Array.isArray(payload)
     ? payload
     : (payload?.created ?? payload?.users ?? []);
-  const errors = Array.isArray(payload) ? [] : (payload?.errors ?? []);
+  const errors: CreateStaffError[] = Array.isArray(payload)
+    ? []
+    : [
+        ...(payload?.errors ?? []),
+        ...(payload?.skipped ?? []).map((s) => ({
+          email: s.email,
+          error: s.reason ?? s.error ?? "Skipped",
+        })),
+      ];
   const successful = Array.isArray(payload)
     ? payload.length
     : (payload?.successful ?? created.length);

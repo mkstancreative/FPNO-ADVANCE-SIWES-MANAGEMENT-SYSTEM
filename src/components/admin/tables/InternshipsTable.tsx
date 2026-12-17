@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { displayName } from "../../../helpers/names";
 import { usePermissions } from "../../../hooks/usePermissions";
 import { Eye, Star } from "lucide-react";
@@ -34,6 +35,7 @@ export default function InternshipsTable({
   const { data, isLoading } = useInternships({ ...params, page, limit });
   const { canEdit } = usePermissions();
   const { mutate: setCurrent } = useSetCurrentInternship();
+  const { t } = useInstitution();
 
   const internships: Internship[] = data?.data ?? [];
 
@@ -76,7 +78,7 @@ export default function InternshipsTable({
       render: (row) =>
         typeof row.batch === "string" ? row.batch : row.batch.name,
     },
-    { header: "Session", accessor: "session" },
+    { header: t("session"), accessor: "session" },
     {
       header: "Status",
       render: (row) => <StatusBadge status={row.itStatus} />,

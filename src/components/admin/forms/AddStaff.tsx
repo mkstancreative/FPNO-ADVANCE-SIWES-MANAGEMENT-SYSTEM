@@ -27,7 +27,11 @@ import type {
 import {
   readCreateStaffResult,
   readStaffPassword,
+  type StaffRole,
 } from "../../../api/types/staff";
+import { usePermissions } from "../../../hooks/usePermissions";
+import { roleLabel, tl } from "../../../helpers/institution";
+import { useInstitution } from "../../../context/useInstitution";
 
 interface Props {
   isOpen: boolean;
@@ -41,9 +45,11 @@ const EMPTY_ROW: NewStaffUser = {
   email: "",
 };
 
-/** Every coordinator account is an institutional address. */
-const isInstitutionalEmail = (email: string) =>
-  /@fpno\.edu\.ng$/i.test(email.trim());
+/** The institution's mail domain, taken from the portal's contact email. */
+const domainOf = (email?: string) => {
+  const d = (email ?? "").split("@")[1]?.trim().toLowerCase();
+  return d && d.includes(".") ? d : "";
+};
 
 export default function AddStaff({ isOpen, onClose }: Props) {
   // The endpoint takes an array, so the form is a list from the start — adding
@@ -53,6 +59,14 @@ export default function AddStaff({ isOpen, onClose }: Props) {
   const [result, setResult] = useState<CreateStaffResponse | null>(null);
 
   const { mutate: createStaff, isPending } = useCreateStaff();
+  const { manageAdmins } = usePermissions();
+  const { settings } = useInstitution();
+  const domain = domainOf(settings?.email);
+  const isInstitutionalEmail = (email: string) =>
+    !domain || email.trim().toLowerCase().endsWith(`@${domain}`);
+  // Only the super admin may create admins; everyone else creates coordinators.
+  const [role, setRole] = useState<StaffRole>("coordinator");
+  const roleName = roleLabel(role);
 
   const setRow = <K extends keyof NewStaffUser>(
     index: number,
@@ -83,6 +97,7 @@ export default function AddStaff({ isOpen, onClose }: Props) {
     middleName: (row.middleName ?? "").trim(),
     lastName: row.lastName.trim(),
     email: row.email.trim(),
+    role: manageAdmins ? role : "coordinator",
   }));
 
   const isComplete = users.every((u) => u.firstName && u.lastName && u.email);
@@ -117,7 +132,10 @@ export default function AddStaff({ isOpen, onClose }: Props) {
         onError: (error) => {
           // 409 means one of these emails already has an account. Stay in the
           // form so the admin can correct the row instead of retyping the lot.
-          if (getApiErrorStatus(error) === 409) {
+          // 403: an ordinary admin tried to create an admin — the whole
+          // request is refused with a worded reason.
+          const status = getApiErrorStatus(error);
+          if (status === 409 || status === 403 || status === 400) {
             setConflict(
               getApiErrorMessage(
                 error,
@@ -177,8 +195,8 @@ export default function AddStaff({ isOpen, onClose }: Props) {
     <CustomModal
       isOpen={isOpen}
       onClose={handleClose}
-      title="Add Coordinator"
-      subtitle="Create SIWES coordinator accounts"
+      title="Add Staff"
+      subtitle={`Create ${tl("coordinator")} accounts`}
       icon={<UserPlus size={16} />}
       size="wide"
       footer={footer}
@@ -187,14 +205,28 @@ export default function AddStaff({ isOpen, onClose }: Props) {
         {conflict && <Banner tone="error">{conflict}</Banner>}
         {duplicateEmail && (
           <Banner tone="error">
-            {duplicateEmail} appears more than once — each coordinator needs a
+            {duplicateEmail} appears more than once — each account needs a
             distinct email address.
           </Banner>
         )}
         {middleNameProblem && <Banner tone="error">{middleNameProblem}</Banner>}
 
+        {manageAdmins && (
+          <div className="form-group" style={{ marginBottom: 6 }}>
+            <label className="modal-label">Role for these accounts</label>
+            <select
+              className="modal-input"
+              value={role}
+              onChange={(e) => setRole(e.target.value as StaffRole)}
+              disabled={isPending}
+            >
+              <option value="coordinator">{roleLabel("coordinator")}</option>
+              <option value="admin">{roleLabel("admin")}</option>
+            </select>
+          </div>
+        )}
         <Banner tone="info">
-          Coordinators sign in with the password the system issues and are asked
+          New staff sign in with the password the system issues and are asked
           to change it on first login. You will see each issued password once,
           on the next screen.
         </Banner>
@@ -203,7 +235,9 @@ export default function AddStaff({ isOpen, onClose }: Props) {
           <div key={index} className="staff-row">
             {/* Only visible once the row stacks, where the columns stop
                 explaining themselves by position. */}
-            <div className="staff-row-heading">Coordinator {index + 1}</div>
+            <div className="staff-row-heading">
+              {roleName} {index + 1}
+            </div>
 
             <div className="form-group">
               <label className="modal-label">
@@ -249,11 +283,11 @@ export default function AddStaff({ isOpen, onClose }: Props) {
                 className="modal-input"
                 value={row.email}
                 onChange={(e) => setRow(index, "email", e.target.value)}
-                placeholder="nwachukwufaith@fpno.edu.ng"
+                placeholder={`name@${domain || "institution.edu.ng"}`}
               />
               {row.email.trim() && !isInstitutionalEmail(row.email) && (
                 <p className="staff-hint">
-                  Not an @fpno.edu.ng address — double-check before creating.
+                  Not an @{domain} address — double-check before creating.
                 </p>
               )}
             </div>
@@ -269,10 +303,10 @@ export default function AddStaff({ isOpen, onClose }: Props) {
                 className="staff-remove-btn"
                 onClick={() => removeRow(index)}
                 disabled={rows.length === 1 || isPending}
-                aria-label={`Remove coordinator ${index + 1}`}
+                aria-label={`Remove row ${index + 1}`}
                 title={
                   rows.length === 1
-                    ? "At least one coordinator is required"
+                    ? "At least one account is required"
                     : "Remove this row"
                 }
               >
@@ -290,7 +324,7 @@ export default function AddStaff({ isOpen, onClose }: Props) {
           disabled={isPending}
         >
           <Plus size={14} />
-          Add another coordinator
+          Add another account
         </button>
       </form>
 
@@ -582,8 +616,8 @@ function CreateStaffResult({
       title="Accounts Created"
       subtitle={
         createdCount === 1
-          ? "1 coordinator account created"
-          : `${createdCount} coordinator accounts created`
+          ? "1 staff account created"
+          : `${createdCount} staff accounts created`
       }
       icon={<ShieldCheck size={16} />}
       size="medium"
@@ -612,7 +646,7 @@ function CreateStaffResult({
           <>
             <Banner tone="info">
               Copy these passwords now — they are shown only on this screen.
-              Each coordinator will be asked to change theirs at first login.
+              Each person will be asked to change theirs at first login.
             </Banner>
             <div
               style={{

@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { useState, type FormEvent } from "react";
 import {
   CheckCircle2,
@@ -49,6 +50,7 @@ export default function VerifyRRRModal({
   onClose,
   defaultRRR = "",
 }: VerifyRRRModalProps) {
+  const { tl } = useInstitution();
   const [rrr, setRrr] = useState(defaultRRR);
   const [error, setError] = useState("");
   const [result, setResult] = useState<VerifyOutcome>(null);
@@ -174,8 +176,8 @@ export default function VerifyRRRModal({
               <strong style={{ color: "var(--color-text-primary)" }}>
                 ₦{result.overpaid.toLocaleString()}
               </strong>
-              . Your certificate request is paid and continues normally — the
-              SIWES office will contact you about the difference.
+              . Your certificate request is paid and continues normally — the{" "}
+              {tl("office")} will contact you about the difference.
             </div>
           )}
         </div>
@@ -252,8 +254,8 @@ export default function VerifyRRRModal({
             </strong>
             <br />
             {balance
-              ? "Your payment has been recorded against this reference. Contact the SIWES office to settle the difference — do not pay the same reference again."
-              : "Bank transfers can take a few minutes to reflect. If you have been debited and this keeps failing, contact the SIWES office with this reference."}
+              ? `Your payment has been recorded against this reference. Contact the ${tl("office")} to settle the difference — do not pay the same reference again.`
+              : `Bank transfers can take a few minutes to reflect. If you have been debited and this keeps failing, contact the ${tl("office")} with this reference.`}
           </div>
         </div>
         <style>{`

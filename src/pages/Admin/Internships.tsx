@@ -1,3 +1,5 @@
+import { useInstitution } from "../../context/useInstitution";
+import { allLevels } from "../../helpers/institution";
 import { useState } from "react";
 import { GraduationCap, UserPlus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -18,6 +20,8 @@ interface FilterState {
   search: string;
   page: number;
   limit: number;
+  program: string;
+  level: string;
 }
 
 const STATUS_OPTIONS: { value: ITStatus | ""; label: string }[] = [
@@ -34,6 +38,7 @@ export default function Internships() {
   const { openModal, closeModal } = useModal();
   const navigate = useNavigate();
   const { data: batches } = useBatches({ limit: 1000 });
+  const { programs, levelsFor, t, tl } = useInstitution();
 
   const [filter, setFilter] = useState<FilterState>({
     batchId: "",
@@ -41,6 +46,8 @@ export default function Internships() {
     search: "",
     page: 1,
     limit: 20,
+    program: "",
+    level: "",
   });
 
   const setField = <K extends keyof FilterState>(
@@ -49,7 +56,15 @@ export default function Internships() {
   ) => setFilter((prev) => ({ ...prev, [key]: value, page: 1 }));
 
   const handleReset = () => {
-    setFilter({ batchId: "", itStatus: "", search: "", page: 1, limit: 20 });
+    setFilter({
+      batchId: "",
+      itStatus: "",
+      search: "",
+      page: 1,
+      limit: 20,
+      program: "",
+      level: "",
+    });
   };
 
   const openBulkEnroll = () =>
@@ -85,7 +100,7 @@ export default function Internships() {
         <SearchInput
           value={filter.search}
           onChange={(val) => setField("search", val)}
-          placeholder="Search by name, reg number…"
+          placeholder={`Search by name, ${tl("regNumber")}…`}
           onClear={handleReset}
         />
       </div>
@@ -109,6 +124,30 @@ export default function Internships() {
           onChange={(value) => setField("itStatus", value as ITStatus | "")}
           name="itStatus"
         />
+        <SelectFilter
+          label={t("program")}
+          options={[
+            { value: "", label: `All ${t("program")}s` },
+            ...programs.map((p) => ({ value: p.code, label: p.label })),
+          ]}
+          value={filter.program}
+          onChange={(value) =>
+            setFilter((prev) => ({ ...prev, program: value, level: "", page: 1 }))
+          }
+          name="program"
+        />
+        <SelectFilter
+          label={t("level")}
+          options={[
+            { value: "", label: `All ${t("level")}s` },
+            ...(filter.program ? levelsFor(filter.program) : allLevels(programs)).map(
+              (l) => ({ value: l, label: l }),
+            ),
+          ]}
+          value={filter.level}
+          onChange={(value) => setField("level", value)}
+          name="level"
+        />
         <ResetButton onClick={handleReset} />
       </div>
 
@@ -118,6 +157,8 @@ export default function Internships() {
             batchId: filter.batchId || undefined,
             itStatus: filter.itStatus || undefined,
             search: filter.search || undefined,
+            program: filter.program || undefined,
+            level: filter.level || undefined,
           }}
           page={filter.page}
           limit={filter.limit}

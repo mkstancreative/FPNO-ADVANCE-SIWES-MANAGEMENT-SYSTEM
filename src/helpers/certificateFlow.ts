@@ -1,3 +1,4 @@
+import { tl } from "./institution";
 import type {
   CertificateFeeData,
   CertificateNextAction,
@@ -108,7 +109,7 @@ export const nextActionDescription = (
     case "resubmit":
       return certificate.rejectionReason
         ? `Reason: ${certificate.rejectionReason}`
-        : "Please contact the SIWES unit";
+        : `Please contact the ${tl("office")}`;
     case "download":
       return "Your certificate is ready for download";
     default:

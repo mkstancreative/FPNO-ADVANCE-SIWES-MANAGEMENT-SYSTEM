@@ -24,3 +24,19 @@ export function resolveLogo(settings?: SystemSettings): string {
 export function resolveName(settings?: SystemSettings): string {
   return settings?.name || FALLBACK_APP_NAME;
 }
+
+/**
+ * The institution's web/mail domain, taken from the portal's contact email
+ * (e.g. registrar@fpno.edu.ng → fpno.edu.ng). Empty for public mail hosts.
+ */
+export function institutionDomain(settings?: SystemSettings): string {
+  const domain = (settings?.email ?? "").split("@")[1]?.trim().toLowerCase() ?? "";
+  if (!domain.includes(".")) return "";
+  return /^(gmail|yahoo|outlook|hotmail|icloud|live|aol|proton(mail)?)\./.test(domain)
+    ? ""
+    : domain;
+}
+
+/** "you@<domain>" style placeholder. */
+export const emailPlaceholder = (settings?: SystemSettings, user = "you") =>
+  `${user}@${institutionDomain(settings) || "example.com"}`;

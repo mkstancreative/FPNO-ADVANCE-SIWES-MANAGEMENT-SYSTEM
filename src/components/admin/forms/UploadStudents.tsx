@@ -1,3 +1,4 @@
+import { tl } from "../../../helpers/institution";
 import { useRef, useState, type FormEvent } from "react";
 import { UploadCloud, FileSpreadsheet, X } from "lucide-react";
 import CustomModal from "../../ui/CustomModal/CustomModal";
@@ -280,7 +281,7 @@ export default function UploadStudents({
         >
           <strong>Note:</strong> The Excel file must follow the template format.
           Each row should contain student details including name, email,
-          registration number and department. A middle-name column is optional
+          {tl("regNumber")} and {tl("department")}. A middle-name column is optional
           &mdash; headers like &ldquo;Middle Name&rdquo; or &ldquo;Other
           Names&rdquo; are all recognised, and blank cells import exactly as
           before. Column headers are matched loosely, so casing, spaces and

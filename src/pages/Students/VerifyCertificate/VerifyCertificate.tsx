@@ -1,3 +1,5 @@
+import { useInstitution } from "../../../context/useInstitution";
+import { resolveLogo, resolveName } from "../../../utils/branding";
 import { formatItPeriod } from "../../../helpers/utilities";
 import { useSearchParams, Link, useParams } from "react-router-dom";
 import {
@@ -28,6 +30,13 @@ const VerifyCertificate = () => {
     isLoading,
     error,
   } = useVerifyCertificateQRCode(certNumber || null);
+  const { institution, settings, t } = useInstitution();
+  const logo = resolveLogo(settings);
+  // The institution's site, from the portal's contact email domain.
+  const emailDomain = (settings?.email ?? "").split("@")[1] ?? "";
+  const siteDomain = /^(gmail|yahoo|outlook|hotmail|icloud)\./i.test(emailDomain)
+    ? ""
+    : emailDomain;
 
   if (isLoading) {
     return (
@@ -57,16 +66,14 @@ const VerifyCertificate = () => {
         <header className="vc-header">
           <div className="vc-logo-pill">
             <img
-              src="/logo.png"
-              alt="FPNO Logo"
+              src={logo}
+              alt={`${institution.shortName || "Institution"} logo`}
               width={38}
               height={38}
               className="vc-logo-img"
             />
             <div>
-              <span className="vc-logo-name">
-                Federal Polytechnic Nekede, Owerri
-              </span>
+              <span className="vc-logo-name">{institution.name}</span>
               <span className="vc-logo-sub">Certificate Authority</span>
             </div>
           </div>
@@ -102,17 +109,17 @@ const VerifyCertificate = () => {
     },
     {
       icon: <Hash size={16} />,
-      label: "Registration Number",
+      label: t("regNumber"),
       value: data.registrationNumber,
     },
     {
       icon: <BookOpen size={16} />,
-      label: "Department",
+      label: t("department"),
       value: data.department,
     },
     {
       icon: <ShieldCheck size={16} />,
-      label: "Programme",
+      label: t("program"),
       value: data.program,
     },
     {
@@ -122,12 +129,12 @@ const VerifyCertificate = () => {
     },
     {
       icon: <Building2 size={16} />,
-      label: "Place of IT",
+      label: `Place of ${t("trainingShort")}`,
       value: data.placeOfIT,
     },
     {
       icon: <Calendar size={16} />,
-      label: "IT Period",
+      label: `${t("trainingShort")} Period`,
       value: formatItPeriod(data.itPeriod),
     },
     {
@@ -151,18 +158,18 @@ const VerifyCertificate = () => {
       <header className="vc-header">
         <div className="vc-logo-pill">
           <img
-            src="/logo.png"
-            alt="FPNO Logo"
+            src={logo}
+            alt={`${institution.shortName || "Institution"} logo`}
             width={38}
             height={38}
             className="vc-logo-img"
           />
           <div>
             <span className="vc-logo-name">
-              Federal Polytechnic Nekede, Owerri
+              {data.issuedBy || institution.name}
             </span>
             <span className="vc-logo-sub">
-              Owerri, Imo State · SIWES Directorate
+              {[institution.state, t("office")].filter(Boolean).join(" · ")}
             </span>
           </div>
         </div>
@@ -177,25 +184,32 @@ const VerifyCertificate = () => {
             <span className="vc-hero-title-accent">Verified ✓</span>
           </h2>
           <p className="vc-hero-sub">
-            This document has been authenticated against the official SIWES
-            records of the Federal Polytechnic Nekede, Owerri. Issued under the
-            authority of the SIWES Directorate.
+            This document has been authenticated against the official{" "}
+            {t("scheme")} records of {data.issuedBy || institution.name}.
+            Issued under the authority of the {t("office")}.
           </p>
+          {data.issuedBy && (
+            <p className="vc-hero-sub" style={{ fontWeight: 600 }}>
+              Issued by {data.issuedBy}
+            </p>
+          )}
           <div className="vc-cert-number-box">
             <span className="vc-cert-number-label">Certificate Number</span>
             <span className="vc-cert-number-val">{data.certificateNumber}</span>
           </div>
           <div className="vc-hero-links">
-            <a
-              href="https://fpno.edu.ng"
-              target="_blank"
-              rel="noreferrer"
-              className="vc-hero-link"
-            >
-              <ExternalLink size={14} /> fpno.edu.ng
-            </a>
+            {siteDomain && (
+              <a
+                href={`https://${siteDomain}`}
+                target="_blank"
+                rel="noreferrer"
+                className="vc-hero-link"
+              >
+                <ExternalLink size={14} /> {siteDomain}
+              </a>
+            )}
             <Link to="/" className="vc-hero-link">
-              <ShieldCheck size={14} /> SIWES Portal
+              <ShieldCheck size={14} /> {resolveName(settings)}
             </Link>
           </div>
         </section>

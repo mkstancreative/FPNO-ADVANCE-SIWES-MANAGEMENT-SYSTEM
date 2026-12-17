@@ -5,8 +5,13 @@ import "../Login/Login.css";
 import "./Register.css";
 import { useRegisterStudent } from "../../hooks/useAuth";
 import { useSystemSettings } from "../../hooks/useSettings";
-import { resolveLogo, resolveName } from "../../utils/branding";
+import {
+  emailPlaceholder,
+  resolveLogo,
+  resolveName,
+} from "../../utils/branding";
 import { departmentOptions } from "../../config/departments";
+import { useInstitution } from "../../context/useInstitution";
 import SelectFilter from "../../components/ui/SelectFilter/SelectFilter";
 
 const DEPARTMENT_OPTIONS = [
@@ -17,30 +22,28 @@ const DEPARTMENT_OPTIONS = [
 type RegNumberKind = "ND" | "HND";
 
 /**
- * Which of the two numbers a student should be typing. Nobody who did their ND
- * at another institution can guess this, so it is asked outright rather than
- * left in a footnote.
+ * Which of the two numbers a student should be typing. Only asked where the
+ * institution runs both ND and HND: nobody who did their ND elsewhere can
+ * guess which one to enter.
  */
-const REG_NUMBER_CHOICES: {
-  value: RegNumberKind;
-  title: string;
-  detail: string;
-  example: string;
-}[] = [
-  {
-    value: "ND",
-    title: "ND Registration Number",
-    detail: "You did your ND at Federal Polytechnic Nekede.",
-    example: "FPO/CST/ND2/2024/007",
-  },
-  {
-    value: "HND",
-    title: "HND Registration Number",
-    detail:
-      "You did your ND elsewhere and your HND at Federal Polytechnic Nekede.",
-    example: "FPO/CST/HND2/2024/007",
-  },
-];
+const regNumberChoices = (
+  regLabel: string,
+  institutionName: string,
+): { value: RegNumberKind; title: string; detail: string }[] => {
+  const here = institutionName || "this institution";
+  return [
+    {
+      value: "ND",
+      title: `ND ${regLabel}`,
+      detail: `You did your ND at ${here}.`,
+    },
+    {
+      value: "HND",
+      title: `HND ${regLabel}`,
+      detail: `You did your ND elsewhere and your HND at ${here}.`,
+    },
+  ];
+};
 
 const Register = () => {
   const { mutate: register, isPending } = useRegisterStudent();
@@ -74,7 +77,25 @@ const Register = () => {
     if (error) setError("");
   };
 
-  const chosenKind = REG_NUMBER_CHOICES.find((c) => c.value === regNumberKind);
+  const { institution, findProgram, t } = useInstitution();
+  const regRule = institution.registrationNumber;
+  const regLabel = regRule.label || t("regNumber");
+  const hasNdAndHnd = Boolean(findProgram("ND") && findProgram("HND"));
+  const choices = hasNdAndHnd ? regNumberChoices(regLabel, institution.name) : [];
+  const chosenKind = choices.find((c) => c.value === regNumberKind);
+
+  /** Optional fast check; the backend enforces the rule either way. */
+  const regPatternOk = (value: string) => {
+    if (!regRule.pattern || !value.trim()) return true;
+    try {
+      return new RegExp(regRule.pattern).test(value.trim().toUpperCase());
+    } catch {
+      return true;
+    }
+  };
+  const regInvalid =
+    formData.registrationNumber.trim() !== "" &&
+    !regPatternOk(formData.registrationNumber);
 
   const handleDepartmentChange = (value: string) => {
     setFormData((prev) => ({ ...prev, departmentName: value }));
@@ -85,6 +106,14 @@ const Register = () => {
     e.preventDefault();
     if (!formData.departmentName) {
       setError("Please select your department");
+      return;
+    }
+    if (!regPatternOk(formData.registrationNumber)) {
+      setError(
+        `Invalid ${regLabel.toLowerCase()} format${
+          institution.shortName ? ` for ${institution.shortName}` : ""
+        }.${regRule.example ? ` Example: ${regRule.example}` : ""}`,
+      );
       return;
     }
     if (formData.password !== formData.confirmPassword) {
@@ -121,7 +150,11 @@ const Register = () => {
           </div>
 
           <h1 className="register-card-title">Create an Account</h1>
-          <p className="register-card-sub">Student Registration Portal</p>
+          <p className="register-card-sub">
+            {institution.name
+              ? `${institution.name} · Student Registration`
+              : "Student Registration Portal"}
+          </p>
 
           {error && (
             <div className="login-error" style={{ marginBottom: 20 }}>
@@ -198,7 +231,7 @@ const Register = () => {
                     type="email"
                     inputMode="email"
                     className="form-input"
-                    placeholder="you@fpno.edu.ng"
+                    placeholder={emailPlaceholder(settings)}
                     value={formData.email}
                     onChange={handleChange}
                     autoComplete="email"
@@ -230,7 +263,7 @@ const Register = () => {
 
               <div className="register-form-group register-select-group">
                 <SelectFilter
-                  label="Department"
+                  label={t("department")}
                   name="departmentName"
                   options={DEPARTMENT_OPTIONS}
                   value={formData.departmentName}
@@ -238,12 +271,13 @@ const Register = () => {
                 />
               </div>
 
+              {hasNdAndHnd && (
               <fieldset className="register-form-group reg-kind">
                 <legend className="form-label">
-                  Which registration number are you entering?
+                  Which {regLabel.toLowerCase()} are you entering?
                 </legend>
                 <div className="reg-kind-options">
-                  {REG_NUMBER_CHOICES.map((choice) => (
+                  {choices.map((choice) => (
                     <label
                       key={choice.value}
                       className={`reg-kind-option${
@@ -266,10 +300,11 @@ const Register = () => {
                   ))}
                 </div>
               </fieldset>
+              )}
 
               <div className="register-form-group reg-number-group">
                 <label className="form-label" htmlFor="registrationNumber">
-                  {chosenKind ? chosenKind.title : "Registration Number"}
+                  {chosenKind ? chosenKind.title : regLabel}
                 </label>
                 <div className="form-input-wrap">
                   <input
@@ -277,15 +312,24 @@ const Register = () => {
                     name="registrationNumber"
                     type="text"
                     className="form-input"
-                    placeholder={
-                      chosenKind ? chosenKind.example : "24H/0000/CS"
-                    }
+                    placeholder={regRule.example || undefined}
                     value={formData.registrationNumber}
                     onChange={handleChange}
                     autoCapitalize="characters"
+                    aria-invalid={regInvalid}
                     required
                   />
                 </div>
+                {regInvalid ? (
+                  <small className="reg-number-hint" style={{ color: "#ef4444" }}>
+                    Doesn't match the expected format
+                    {regRule.example ? `, e.g. ${regRule.example}` : ""}.
+                  </small>
+                ) : (
+                  regRule.hint && (
+                    <small className="reg-number-hint">{regRule.hint}</small>
+                  )
+                )}
               </div>
 
               <div className="register-form-group">

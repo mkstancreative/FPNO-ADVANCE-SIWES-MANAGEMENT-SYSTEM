@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Sun, Moon, ChevronDown, LogOut, Menu, KeyRound } from "lucide-react";
 import { useTheme } from "../../context/useTheme";
+import { isStaffRole } from "../../api/types/auth";
 import { useAuth } from "../../context/useAuth";
 import { useLogoutUser } from "../../hooks/useAuth";
 import { NotificationIcon } from "../ui/NotificationCenter";
@@ -30,7 +31,7 @@ export default function TopBar({
   const { mutate: logout, isPending: loggingOut } = useLogoutUser();
 
   const rolePrefix =
-    user?.role === "admin"
+    isStaffRole(user)
       ? "/admin"
       : user?.role === "student"
         ? "/student"

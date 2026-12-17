@@ -30,6 +30,10 @@ interface FormState {
   email: string;
   address: string;
   code: string;
+  institutionName: string;
+  institutionShortName: string;
+  institutionState: string;
+  primaryColor: string;
 }
 
 const EMPTY_FORM: FormState = {
@@ -38,7 +42,25 @@ const EMPTY_FORM: FormState = {
   email: "",
   address: "",
   code: "",
+  institutionName: "",
+  institutionShortName: "",
+  institutionState: "",
+  primaryColor: "",
 };
+
+const toFormState = (settings: SystemSettingsData): FormState => ({
+  name: settings.name ?? "",
+  phone: settings.phone ?? "",
+  email: settings.email ?? "",
+  address: settings.address ?? "",
+  code: settings.code ?? "",
+  institutionName: settings.institution?.name ?? "",
+  institutionShortName: settings.institution?.shortName ?? "",
+  institutionState: settings.institution?.state ?? "",
+  primaryColor: settings.institution?.primaryColor ?? "",
+});
+
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 /* ── sub-components ──────────────────────────────────────────────────────── */
 
@@ -117,13 +139,7 @@ export default function SystemSettings() {
   /* seed form once from API */
   if (settings && !hasSeeded) {
     setHasSeeded(true);
-    setForm({
-      name: settings.name ?? "",
-      phone: settings.phone ?? "",
-      email: settings.email ?? "",
-      address: settings.address ?? "",
-      code: settings.code ?? "",
-    });
+    setForm(toFormState(settings));
     setLogoPreview(logoUrl(settings));
   }
 
@@ -139,13 +155,7 @@ export default function SystemSettings() {
 
   const handleReset = () => {
     if (!settings) return;
-    setForm({
-      name: settings.name ?? "",
-      phone: settings.phone ?? "",
-      email: settings.email ?? "",
-      address: settings.address ?? "",
-      code: settings.code ?? "",
-    });
+    setForm(toFormState(settings));
     setLogoFile(null);
     setLogoPreview(logoUrl(settings));
   };
@@ -158,6 +168,15 @@ export default function SystemSettings() {
     fd.append("email", form.email);
     fd.append("address", form.address);
     fd.append("code", form.code);
+    // Identity fields are optional; only send the ones that hold a value.
+    if (form.institutionName.trim())
+      fd.append("institutionName", form.institutionName.trim());
+    if (form.institutionShortName.trim())
+      fd.append("institutionShortName", form.institutionShortName.trim());
+    if (form.institutionState.trim())
+      fd.append("institutionState", form.institutionState.trim());
+    if (form.primaryColor && HEX_COLOR.test(form.primaryColor))
+      fd.append("primaryColor", form.primaryColor);
     if (logoFile) fd.append("logo", logoFile);
     save(fd, { onSuccess: () => setLogoFile(null) });
   };
@@ -397,7 +416,7 @@ export default function SystemSettings() {
                 required
                 value={form.name}
                 onChange={(e) => setField("name", e.target.value)}
-                placeholder="FPNO SIWES Portal"
+                placeholder="SIWES IT Portal"
               />
             </div>
 
@@ -441,7 +460,7 @@ export default function SystemSettings() {
                 required
                 value={form.email}
                 onChange={(e) => setField("email", e.target.value)}
-                placeholder="siwes@fpno.edu.ng"
+                placeholder="siwes@institution.edu.ng"
               />
             </div>
 
@@ -456,8 +475,79 @@ export default function SystemSettings() {
                 minLength={10}
                 value={form.address}
                 onChange={(e) => setField("address", e.target.value)}
-                placeholder="Federal Polytechnic Nekede, Owerri, Imo State"
+                placeholder="Institution name, town, state"
               />
+            </div>
+
+            {/* ── Institution identity ─────────────────────────────── */}
+            <div className="form-group col-1" style={{ marginTop: 8 }}>
+              <div
+                style={{
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: "var(--color-text-muted)",
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                }}
+              >
+                Institution identity
+              </div>
+              <p style={{ fontSize: 12, color: "var(--color-text-muted)", margin: "4px 0 0" }}>
+                Used in emails, messages, the certificate verify page and the
+                portal header. Optional.
+              </p>
+            </div>
+            <div className="form-group col-1">
+              <label className="modal-label">Institution Name</label>
+              <input
+                className="modal-input"
+                maxLength={150}
+                value={form.institutionName}
+                onChange={(e) => setField("institutionName", e.target.value)}
+                placeholder="e.g. Federal Polytechnic Nekede, Owerri"
+              />
+            </div>
+            <div className="form-group col-2">
+              <label className="modal-label">Short Name</label>
+              <input
+                className="modal-input"
+                maxLength={20}
+                value={form.institutionShortName}
+                onChange={(e) =>
+                  setField("institutionShortName", e.target.value)
+                }
+                placeholder="e.g. FPNO"
+              />
+            </div>
+            <div className="form-group col-2">
+              <label className="modal-label">State</label>
+              <input
+                className="modal-input"
+                maxLength={60}
+                value={form.institutionState}
+                onChange={(e) => setField("institutionState", e.target.value)}
+                placeholder="e.g. Imo State"
+              />
+            </div>
+            <div className="form-group col-2">
+              <label className="modal-label">Brand Colour</label>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <input
+                  type="color"
+                  aria-label="Pick brand colour"
+                  value={HEX_COLOR.test(form.primaryColor) ? form.primaryColor : "#006600"}
+                  onChange={(e) => setField("primaryColor", e.target.value)}
+                  style={{ width: 42, height: 38, padding: 2, border: "none", background: "none" }}
+                />
+                <input
+                  className="modal-input"
+                  value={form.primaryColor}
+                  onChange={(e) => setField("primaryColor", e.target.value)}
+                  placeholder="#RRGGBB"
+                  pattern="^#[0-9a-fA-F]{6}$"
+                  title="A hex colour like #006600"
+                />
+              </div>
             </div>
 
             {/* ── Submit ────────────────────────────────────────────── */}
@@ -616,6 +706,15 @@ export default function SystemSettings() {
               icon={<MapPin size={14} />}
               label="Address"
               value={form.address}
+            />
+            <InfoRow
+              icon={<Hash size={14} />}
+              label="Institution"
+              value={
+                form.institutionName
+                  ? `${form.institutionName}${form.institutionShortName ? ` (${form.institutionShortName})` : ""}`
+                  : ""
+              }
             />
           </div>
 

@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { displayName } from "../../../helpers/names";
 import { UserRoundCog, UserRoundPen, Users } from "lucide-react";
 import { useSupervisors } from "../../../hooks/useSupervisor";
@@ -32,6 +33,7 @@ export default function SupervisorsTable({
   onEditDepartments,
   onEdit,
 }: Props) {
+  const { t } = useInstitution();
   const params: SupervisorParams = {
     page,
     limit,
@@ -92,7 +94,7 @@ export default function SupervisorsTable({
       render: (sv) => <span className="badge badge-neutral">{sv.staffId}</span>,
     },
     {
-      header: "Departments",
+      header: `${t("department")}s`,
       render: (sv) => (
         <div
           style={{ display: "flex", flexWrap: "wrap", gap: 4, maxWidth: 220 }}

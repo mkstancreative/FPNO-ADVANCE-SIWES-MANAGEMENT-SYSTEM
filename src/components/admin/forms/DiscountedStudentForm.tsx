@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import React, { useRef, useState, type FormEvent } from "react";
 import {
   UploadCloud,
@@ -52,6 +53,8 @@ export default function DiscountedStudentForm({
   isOpen,
   onClose,
 }: DiscountedStudentFormProps) {
+  const { t, tl, institution } = useInstitution();
+  const regExample = institution.registrationNumber.example;
   const [file, setFile] = useState<File | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -151,7 +154,7 @@ export default function DiscountedStudentForm({
       "Sheet Name",
       "Row #",
       "Student Name",
-      "Registration Number",
+      t("regNumber"),
       "Skip Reason",
       "Reference / Details",
     ];
@@ -357,7 +360,7 @@ export default function DiscountedStudentForm({
                   marginBottom: 4,
                 }}
               >
-                No Reg. Num Skip
+                No {t("regNumberShort")} Skip
               </span>
               <span
                 style={{
@@ -680,9 +683,16 @@ export default function DiscountedStudentForm({
           }}
         >
           <strong>Import Requirements:</strong> The spreadsheet must contain a
-          sheet for each program department containing a table of students
-          eligible for the discount. Ensure registration numbers are well
-          structured (e.g. <code>21E/0069/AC</code>).
+          sheet for each {tl("program")} {tl("department")} containing a table of
+          students eligible for the discount. Ensure {tl("regNumber")}s are
+          well structured
+          {regExample ? (
+            <>
+              {" "}
+              (e.g. <code>{regExample}</code>)
+            </>
+          ) : null}
+          .
         </p>
       </form>
     </CustomModal>

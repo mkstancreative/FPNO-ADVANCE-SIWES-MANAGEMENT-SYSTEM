@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { displayName, nameInitials } from "../../../helpers/names";
 import React, { useState } from "react";
 import CustomModal from "../../ui/CustomModal/CustomModal";
@@ -12,7 +13,9 @@ import type {
 } from "../../../api/types/student";
 
 // ── Status options ────────────────────────────────────────────────────────────
-const IT_STATUSES: { value: ITStatus; label: string; color: string }[] = [
+const itStatuses = (
+  trainingShort: string,
+): { value: ITStatus; label: string; color: string }[] => [
   { value: "uploaded", label: "Uploaded", color: "#1565c0" },
   {
     value: "pending_verification",
@@ -20,7 +23,11 @@ const IT_STATUSES: { value: ITStatus; label: string; color: string }[] = [
     color: "#f57f17",
   },
   { value: "seeking_placement", label: "Seeking Placement", color: "#2e7d32" },
-  { value: "active", label: "Active (IT Ongoing)", color: "#0f9d58" },
+  {
+    value: "active",
+    label: `Active (${trainingShort} Ongoing)`,
+    color: "#0f9d58",
+  },
   { value: "placed", label: "Placed", color: "#1976d2" },
   { value: "completed", label: "Completed", color: "#388e3c" },
 ];
@@ -37,6 +44,7 @@ export default function UpdateStudentStatus({
   onClose,
   students,
 }: UpdateStudentStatusProps) {
+  const { t } = useInstitution();
   const firstStatus = students[0]?.itStatus ?? "seeking_placement";
   const [status, setStatus] = useState<ITStatus>(firstStatus);
   const [result, setResult] = useState<UpdateStatusApiResult | null>(null);
@@ -86,7 +94,7 @@ export default function UpdateStudentStatus({
       subtitle={
         isBulk
           ? "Choose one status to apply to all selected students."
-          : `Change IT status for ${displayName(students[0]?.user, students[0]?.registrationNumber || "student")}`
+          : `Change ${t("trainingShort")} status for ${displayName(students[0]?.user, students[0]?.registrationNumber || "student")}`
       }
       size="medium"
       footer={
@@ -191,7 +199,7 @@ export default function UpdateStudentStatus({
         {/* ── Status radio selector ── */}
         <div className="form-group">
           <label className="modal-label">
-            New IT Status <span style={{ color: "#ef4444" }}>*</span>
+            New {t("trainingShort")} Status <span style={{ color: "#ef4444" }}>*</span>
           </label>
           <div
             style={{
@@ -201,7 +209,7 @@ export default function UpdateStudentStatus({
               marginTop: 6,
             }}
           >
-            {IT_STATUSES.map(({ value, label, color }) => {
+            {itStatuses(t("trainingShort")).map(({ value, label, color }) => {
               const isSelected = status === value;
               const isCurrent = !isBulk && students[0]?.itStatus === value;
               return (

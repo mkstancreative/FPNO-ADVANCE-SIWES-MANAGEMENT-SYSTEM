@@ -13,7 +13,12 @@ import {
   Download,
   ClipboardCheck,
   Pencil,
+  Landmark,
 } from "lucide-react";
+import { useInstitution } from "../../../context/useInstitution";
+import { usePermissions } from "../../../hooks/usePermissions";
+import EditBankDetails from "../forms/EditBankDetails";
+import "../../shared/bank/BankDetails.css";
 import { useStudentById } from "../../../hooks/useStudents";
 import { useModal } from "../../../context/ModalContext";
 import EditStudent from "../forms/EditStudent";
@@ -83,6 +88,8 @@ export default function AdminStudentView() {
   const { openModal, closeModal } = useModal();
   const { data: student, isLoading } = useStudentById(id);
   const { data: evaluationsResp } = useStudentEvaluations(id);
+  const { t, formatProgram } = useInstitution();
+  const { canEdit } = usePermissions();
 
   const s = student as StudentDetail | undefined;
   const stats = s?.logbookStats;
@@ -178,20 +185,23 @@ export default function AdminStudentView() {
         {/* ── Personal / Academic ── */}
         <Section title="Academic Details" icon={<User size={15} />}>
           <InfoRow
-            label="Department"
+            label={t("department")}
             value={`${s.department.name} (${s.department.code})`}
           />
           <InfoRow
-            label="Program"
-            value={`${s.program.type} — ${s.program.level}`}
+            label={t("program")}
+            value={formatProgram(s.program.type, s.program.level)}
           />
-          <InfoRow label="Session" value={s.session} />
+          <InfoRow label={t("session")} value={s.session} />
           <InfoRow label="Batch" value={batchName as string} />
         </Section>
 
         {/* ── IT Period ── */}
         {s.itPeriod && (
-          <Section title="IT Period" icon={<BookOpen size={15} />}>
+          <Section
+            title={`${t("trainingShort")} Period`}
+            icon={<BookOpen size={15} />}
+          >
             <InfoRow
               label="Start Date"
               value={formatDate(s.itPeriod.startDate)}
@@ -259,7 +269,7 @@ export default function AdminStudentView() {
 
         {/* ── Industrial Supervisor ── */}
         {s.supervisors?.industrial && (
-          <Section title="Industrial Supervisor" icon={<User size={15} />}>
+          <Section title={t("industrySupervisor")} icon={<User size={15} />}>
             <InfoRow label="Name" value={s.supervisors.industrial.name} />
             <InfoRow label="Email" value={s.supervisors.industrial.email} />
             <InfoRow label="Phone" value={s.supervisors.industrial.phone} />
@@ -278,7 +288,7 @@ export default function AdminStudentView() {
 
         {/* ── Academic Supervisor ── */}
         {s.supervisors?.school && (
-          <Section title="Academic Supervisor" icon={<User size={15} />}>
+          <Section title={t("schoolSupervisor")} icon={<User size={15} />}>
             <InfoRow
               label="Name"
               value={displayName(s.supervisors.school.user, "—")}
@@ -294,6 +304,56 @@ export default function AdminStudentView() {
               label="Specialization"
               value={s.supervisors.school.specialization}
             />
+          </Section>
+        )}
+
+        {/* ── Bank details — hidden when not applicable (self-registered) ── */}
+        {s.bankDetailsApplicable && (
+          <Section title="Bank Details" icon={<Landmark size={15} />}>
+            {s.bankDetails ? (
+              <>
+                <InfoRow label="Bank" value={s.bankDetails.bankName} />
+                <InfoRow
+                  label="Account Number"
+                  value={s.bankDetails.accountNumber}
+                />
+                <InfoRow
+                  label="Account Name"
+                  value={s.bankDetails.accountName}
+                />
+                {s.bankDetails.updatedAt && (
+                  <InfoRow
+                    label="Last Updated"
+                    value={formatDate(s.bankDetails.updatedAt)}
+                  />
+                )}
+              </>
+            ) : (
+              <p className="sv-info-value" style={{ margin: 0 }}>
+                Not yet given.
+              </p>
+            )}
+            {canEdit && (
+              <button
+                type="button"
+                className="dash-btn dash-btn--ghost"
+                style={{ marginTop: 10 }}
+                onClick={() =>
+                  openModal(
+                    <EditBankDetails
+                      isOpen
+                      onClose={closeModal}
+                      studentId={s._id}
+                      studentName={fullName}
+                      initial={s.bankDetails}
+                    />,
+                  )
+                }
+              >
+                <Pencil size={13} />{" "}
+                {s.bankDetails ? "Edit bank details" : "Enter bank details"}
+              </button>
+            )}
           </Section>
         )}
 

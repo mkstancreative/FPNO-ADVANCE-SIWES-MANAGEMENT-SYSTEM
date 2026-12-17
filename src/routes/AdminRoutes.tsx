@@ -4,6 +4,7 @@ import Spinner from "../components/ui/Spinner/Spinner";
 const NotFound = lazy(() => import("../pages/NotFound/NotFound"));
 import DashBoardAdmin from "../pages/Admin/DashBoardAdmin";
 import AdminOnlyRoute from "./AdminOnlyRoute";
+import { NoPermission } from "../components/ui/Permission/Permission";
 import { usePermissions } from "../hooks/usePermissions";
 import Supervisor from "../pages/Admin/Supervisor";
 import Companies from "../pages/Admin/Companies";
@@ -35,6 +36,7 @@ const RefundsAndBalances = lazy(
   () => import("../pages/Admin/RefundsAndBalances"),
 );
 const SystemSettings = lazy(() => import("../pages/Admin/SystemSettings"));
+const Features = lazy(() => import("../pages/Admin/Features"));
 const UserAccounts = lazy(() => import("../pages/Admin/UserAccounts"));
 const Staff = lazy(() => import("../pages/Admin/Staff"));
 const DashBoardCoordinator = lazy(
@@ -48,7 +50,7 @@ const InternshipView = lazy(
 export default function AdminRoutes() {
   // Admins and coordinators share these screens; the dashboard is the one
   // place the two roles want genuinely different things on arrival.
-  const { canEdit } = usePermissions();
+  const { canEdit, manageFeatures } = usePermissions();
   const Dashboard = canEdit ? DashBoardAdmin : DashBoardCoordinator;
 
   return (
@@ -120,6 +122,22 @@ export default function AdminRoutes() {
             <AdminOnlyRoute>
               <SystemSettings />
             </AdminOnlyRoute>
+          }
+        />
+
+        <Route
+          path="features"
+          element={
+            manageFeatures ? (
+              <Features />
+            ) : (
+              <div className="page-container">
+                <NoPermission
+                  title="Not allowed"
+                  message="The Features page is only available to the super admin account."
+                />
+              </div>
+            )
           }
         />
 

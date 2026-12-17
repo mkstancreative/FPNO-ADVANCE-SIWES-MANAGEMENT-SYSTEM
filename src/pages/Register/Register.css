@@ -524,3 +524,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+.reg-number-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-muted, #6b7280);
+}

@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { useState } from "react";
 import { Send, Loader2, ClipboardList } from "lucide-react";
 import CustomModal from "../../ui/CustomModal/CustomModal";
@@ -23,6 +24,7 @@ export default function EvaluationForm({
   selectedIds,
   onSuccess,
 }: EvaluationFormProps) {
+  const { t: term } = useInstitution();
   const [type, setType] = useState<EvaluationType>("final");
   const [result, setResult] = useState<EvaluationRequestResponse | null>(null);
 
@@ -104,7 +106,7 @@ export default function EvaluationForm({
                 </span>
                 <span className="evf-type-desc">
                   {t === "midterm"
-                    ? "Conducted halfway through IT"
+                    ? `Conducted halfway through ${term("trainingShort")}`
                     : "End-of-placement evaluation"}
                 </span>
               </button>

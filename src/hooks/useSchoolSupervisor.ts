@@ -1,3 +1,4 @@
+import { t, formatProgram } from "../helpers/institution";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
@@ -196,17 +197,19 @@ function departmentName(
 function evaluationReportToSheetRow(row: EvaluationReportItem) {
   return {
     "Student Name": row.student.name,
-    "Registration Number": row.student.registrationNumber,
-    Department: departmentName(row.student.department),
-    Program: row.student.program
-      ? `${row.student.program.type} ${row.student.program.level}`
+    [t("regNumber")]: row.student.registrationNumber,
+    [t("department")]: departmentName(row.student.department),
+    [t("program")]: row.student.program
+      ? formatProgram(row.student.program.type, row.student.program.level)
       : "",
     Batch: row.batch?.name ?? "",
-    Session: row.batch?.session ?? row.internship?.session ?? "",
-    "IT Status": row.internship?.itStatus ?? "",
+    [t("session")]: row.batch?.session ?? row.internship?.session ?? "",
+    [`${t("trainingShort")} Status`]: row.internship?.itStatus ?? "",
     Position: row.internship?.placement?.position ?? "",
-    "Industrial Score": row.scores?.industrial ?? row.industrialScore ?? "",
-    "School Score": row.scores?.school ?? row.schoolScore ?? "",
+    [`${t("industrySupervisor")} Score`]:
+      row.scores?.industrial ?? row.industrialScore ?? "",
+    [`${t("schoolSupervisor")} Score`]:
+      row.scores?.school ?? row.schoolScore ?? "",
     "Composite Score": row.scores?.composite ?? row.finalScore ?? "",
     "Final Grade": row.finalGrade ?? row.grade ?? "",
     Status: row.status,

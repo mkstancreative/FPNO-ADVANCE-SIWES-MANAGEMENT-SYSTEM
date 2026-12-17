@@ -1,3 +1,5 @@
+import { useInstitution } from "../../context/useInstitution";
+import { allLevels } from "../../helpers/institution";
 import { useState } from "react"; // already there
 import { useModal } from "../../context/ModalContext";
 import { useDeleteBatch, useDepartments } from "../../hooks/useBatches";
@@ -24,10 +26,9 @@ interface FilterState {
   program: Program | "";
 }
 
-const PROGRAMS: Program[] = ["ND", "HND"];
-const LEVELS: Level[] = ["ND1", "ND2", "HND1", "HND2"];
 
 export default function Batches() {
+  const { programs, levelsFor, t, tl } = useInstitution();
   const { openModal, closeModal } = useModal();
 
   const [filter, setFilter] = useState<FilterState>({
@@ -119,7 +120,7 @@ export default function Batches() {
           <SearchInput
             value={filter.search}
             onChange={(val) => setField("search", val)}
-            placeholder="Search by name, session…"
+            placeholder={`Search by name, ${tl("session")}…`}
             onClear={handleReset}
           />
         </div>
@@ -150,24 +151,34 @@ export default function Batches() {
             name="department"
           />
           <SelectFilter
-            label="Level"
+            label={t("program")}
             options={[
-              { value: "", label: "All Levels" },
-              ...LEVELS.map((l) => ({ value: l, label: l })),
+              { value: "", label: `All ${t("program")}s` },
+              ...programs.map((p) => ({ value: p.code, label: p.label })),
+            ]}
+            value={filter.program}
+            onChange={(value) =>
+              // A level only exists inside its own programme.
+              setFilter((prev) => ({
+                ...prev,
+                program: value as Program | "",
+                level: "",
+                page: 1,
+              }))
+            }
+            name="program"
+          />
+          <SelectFilter
+            label={t("level")}
+            options={[
+              { value: "", label: `All ${t("level")}s` },
+              ...(filter.program ? levelsFor(filter.program) : allLevels(programs)).map(
+                (l) => ({ value: l, label: l }),
+              ),
             ]}
             value={filter.level}
             onChange={(value) => setField("level", value as Level | "")}
             name="level"
-          />
-          <SelectFilter
-            label="Program"
-            options={[
-              { value: "", label: "All Programs" },
-              ...PROGRAMS.map((p) => ({ value: p, label: p })),
-            ]}
-            value={filter.program}
-            onChange={(value) => setField("program", value as Program | "")}
-            name="program"
           />
           <ResetButton onClick={handleReset} />
         </div>

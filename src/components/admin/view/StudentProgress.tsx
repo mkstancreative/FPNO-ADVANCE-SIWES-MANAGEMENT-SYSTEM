@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
@@ -149,6 +150,7 @@ function MissedWeeksGrid({
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function StudentProgress() {
+  const { t } = useInstitution();
   const { id = "" } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data, isLoading } = useStudentProgress(id);
@@ -236,7 +238,7 @@ export default function StudentProgress() {
         {/* Progress Ring */}
         <div className="sp-ring-wrap">
           <ProgressRing percent={percent} />
-          <p className="sp-ring-label">IT Progress</p>
+          <p className="sp-ring-label">{t("trainingShort")} Progress</p>
         </div>
       </div>
 

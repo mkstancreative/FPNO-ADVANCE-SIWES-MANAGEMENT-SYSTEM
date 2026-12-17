@@ -1,3 +1,4 @@
+import { useInstitution } from "../../../context/useInstitution";
 import { displayName } from "../../../helpers/names";
 import { usePermissions } from "../../../hooks/usePermissions";
 import React, { useState } from "react";
@@ -66,6 +67,7 @@ function Section({
 }
 
 export default function InternshipView() {
+  const { t } = useInstitution();
   const { id = "" } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data, isLoading } = useInternshipById(id);
@@ -151,7 +153,7 @@ export default function InternshipView() {
             className="dash-btn dash-btn--ghost"
             onClick={handleViewReport}
           >
-            <FileText size={14} /> View IT Report
+            <FileText size={14} /> View {t("trainingShort")} Report
           </button>
         )}
       </div>
@@ -231,7 +233,7 @@ export default function InternshipView() {
         )}
 
         {internship.itPeriod && (
-          <Section title="IT Period" icon={<BookOpen size={15} />}>
+          <Section title={`${t("trainingShort")} Period`} icon={<BookOpen size={15} />}>
             <InfoRow
               label="Start Date"
               value={formatDate(internship.itPeriod.startDate)}
@@ -269,7 +271,7 @@ export default function InternshipView() {
         )}
 
         {internship.supervisors?.industrial && (
-          <Section title="Industrial Supervisor" icon={<Shield size={15} />}>
+          <Section title={t("industrySupervisor")} icon={<Shield size={15} />}>
             <InfoRow
               label="Name"
               value={internship.supervisors.industrial.name}
@@ -286,7 +288,7 @@ export default function InternshipView() {
         )}
 
         {internship.supervisors?.school && (
-          <Section title="School Supervisor" icon={<User size={15} />}>
+          <Section title={t("schoolSupervisor")} icon={<User size={15} />}>
             <InfoRow
               label="Name"
               value={
@@ -299,7 +301,7 @@ export default function InternshipView() {
               }
             />
             <InfoRow
-              label="Departments"
+              label={`${t("department")}s`}
               value={internship.supervisors.school.departments.join(", ")}
             />
           </Section>
