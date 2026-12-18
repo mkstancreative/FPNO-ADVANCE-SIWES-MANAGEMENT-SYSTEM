@@ -151,58 +151,60 @@ export default function EvaluationReportPage() {
       </div>
 
       {/* ── Search ── */}
-      <div className="filter-wrapper">
-        <SearchInput
-          value={filters.search ?? ""}
-          onChange={(val) => setField("search", val)}
-          placeholder="Search by name or reg number…"
-          onClear={() => setField("search", "")}
-        />
-      </div>
-
-      {/* ── Select filters ── */}
-      <div className="filter-selects-block">
-        <SelectFilter
-          label="Batch"
-          options={[
-            { value: "", label: "All Batches" },
-            ...(batches?.data.map((b) => ({ value: b._id, label: b.name })) ??
-              []),
-          ]}
-          value={filters.batchId ?? ""}
-          onChange={(value) => setField("batchId", value)}
-          name="batchId"
-        />
-
-        <SelectFilter
-          label="Grade"
-          options={[
-            { value: "", label: "All Grades" },
-            { value: "A", label: "A" },
-            { value: "B", label: "B" },
-            { value: "C", label: "C" },
-            { value: "D", label: "D" },
-            { value: "F", label: "F" },
-          ]}
-          value={filters.grade ?? ""}
-          onChange={(value) => setField("grade", value)}
-          name="grade"
-        />
-
-        {departments.length > 0 && (
-          <SelectFilter
-            label="Department"
-            options={[
-              { value: "", label: "All Departments" },
-              ...departments.map((d) => ({ value: d, label: d })),
-            ]}
-            value={filters.department ?? ""}
-            onChange={(value) => setField("department", value)}
-            name="department"
+      <div className="filter-row">
+        <div className="filter-wrapper">
+          <SearchInput
+            value={filters.search ?? ""}
+            onChange={(val) => setField("search", val)}
+            placeholder="Search by name or reg number…"
+            onClear={() => setField("search", "")}
           />
-        )}
+        </div>
 
-        <ResetButton onClick={handleReset} />
+        {/* ── Select filters ── */}
+        <div className="filter-selects-block">
+          <SelectFilter
+            label="Batch"
+            options={[
+              { value: "", label: "All Batches" },
+              ...(batches?.data.map((b) => ({ value: b._id, label: b.name })) ??
+                []),
+            ]}
+            value={filters.batchId ?? ""}
+            onChange={(value) => setField("batchId", value)}
+            name="batchId"
+          />
+
+          <SelectFilter
+            label="Grade"
+            options={[
+              { value: "", label: "All Grades" },
+              { value: "A", label: "A" },
+              { value: "B", label: "B" },
+              { value: "C", label: "C" },
+              { value: "D", label: "D" },
+              { value: "F", label: "F" },
+            ]}
+            value={filters.grade ?? ""}
+            onChange={(value) => setField("grade", value)}
+            name="grade"
+          />
+
+          {departments.length > 0 && (
+            <SelectFilter
+              label="Department"
+              options={[
+                { value: "", label: "All Departments" },
+                ...departments.map((d) => ({ value: d, label: d })),
+              ]}
+              value={filters.department ?? ""}
+              onChange={(value) => setField("department", value)}
+              name="department"
+            />
+          )}
+
+          <ResetButton onClick={handleReset} />
+        </div>
       </div>
 
 

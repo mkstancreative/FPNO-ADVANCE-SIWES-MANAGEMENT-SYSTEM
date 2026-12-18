@@ -158,50 +158,52 @@ export default function Students() {
       </div>
 
       {/* ── Filters ── */}
-      <div className="filter-wrapper">
-        <SearchInput
-          value={filters.search}
-          onChange={(val) => setField("search", val)}
-          placeholder={`Search by name, ${tl("regNumber")}…`}
-          onClear={handleReset}
-        />
-      </div>
+      <div className="filter-row">
+        <div className="filter-wrapper">
+          <SearchInput
+            value={filters.search}
+            onChange={(val) => setField("search", val)}
+            placeholder={`Search by name, ${tl("regNumber")}…`}
+            onClear={handleReset}
+          />
+        </div>
 
-      <div className="filter-selects-block">
-        <SelectFilter
-          label="Batch"
-          options={[
-            { value: "", label: "All Batches" },
-            ...(batches?.data.map((b) => ({ value: b._id, label: b.name })) ||
-              []),
-          ]}
-          value={filters.batchId}
-          onChange={(value) => setField("batchId", value)}
-          name="batchId"
-        />
-        <SelectFilter
-          label={t("department")}
-          options={[
-            { value: "", label: `All ${t("department")}s` },
-            ...(departments?.data.map((d) => ({ value: d, label: d })) ?? []),
-          ]}
-          value={filters.department}
-          onChange={(value) => setField("department", value)}
-          name="department"
-        />
-        <SelectFilter
-          label={`${t("trainingShort")} Status`}
-          options={[
-            { value: "", label: `All ${t("trainingShort")} Status` },
-            { value: "seeking_placement", label: "Seeking Placement" },
-            { value: "placed", label: "Placed" },
-            { value: "completed", label: "Completed" },
-          ]}
-          value={filters.itStatus}
-          onChange={(value) => setField("itStatus", value as ITStatus | "")}
-          name="itStatus"
-        />
-        <ResetButton onClick={handleReset} />
+        <div className="filter-selects-block">
+          <SelectFilter
+            label="Batch"
+            options={[
+              { value: "", label: "All Batches" },
+              ...(batches?.data.map((b) => ({ value: b._id, label: b.name })) ||
+                []),
+            ]}
+            value={filters.batchId}
+            onChange={(value) => setField("batchId", value)}
+            name="batchId"
+          />
+          <SelectFilter
+            label={t("department")}
+            options={[
+              { value: "", label: `All ${t("department")}s` },
+              ...(departments?.data.map((d) => ({ value: d, label: d })) ?? []),
+            ]}
+            value={filters.department}
+            onChange={(value) => setField("department", value)}
+            name="department"
+          />
+          <SelectFilter
+            label={`${t("trainingShort")} Status`}
+            options={[
+              { value: "", label: `All ${t("trainingShort")} Status` },
+              { value: "seeking_placement", label: "Seeking Placement" },
+              { value: "placed", label: "Placed" },
+              { value: "completed", label: "Completed" },
+            ]}
+            value={filters.itStatus}
+            onChange={(value) => setField("itStatus", value as ITStatus | "")}
+            name="itStatus"
+          />
+          <ResetButton onClick={handleReset} />
+        </div>
       </div>
 
       {/* ── Table ── */}

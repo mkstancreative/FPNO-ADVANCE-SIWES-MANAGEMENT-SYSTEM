@@ -98,46 +98,48 @@ export default function AssignedStudents() {
         </div>
       </div>
 
-      <div className="filter-wrapper">
-        <SearchInput
-          value={filters.search}
-          onChange={(val) =>
-            setFilters((prev) => ({ ...prev, search: val, page: 1 }))
-          }
-          placeholder="Search by name, reg number…"
-          onClear={handleReset}
-        />
-      </div>
-      <div
-        className="filter-selects-block"
-        style={{ display: "flex", gap: "12px", marginTop: "12px" }}
-      >
-        <SelectFilter
-          label="Status"
-          options={[
-            { value: "", label: "All Statuses" },
-            { value: "uploaded", label: "Uploaded" },
-            { value: "pending_verification", label: "Pending Verification" },
-            { value: "seeking_placement", label: "Seeking Placement" },
-            { value: "active", label: "Active" },
-            { value: "placed", label: "Placed" },
-            { value: "completed", label: "Completed" },
-          ]}
-          value={filters.status}
-          onChange={(value) => setField("status", value as ITStatus | "")}
-          name="status"
-        />
-        <SelectFilter
-          label="Department"
-          options={[
-            { value: "", label: "All Departments" },
-            ...departments.map((d) => ({ value: d, label: d })),
-          ]}
-          value={filters.department}
-          onChange={(value) => setField("department", value)}
-          name="department"
-        />
-        <ResetButton onClick={handleReset} />
+      <div className="filter-row">
+        <div className="filter-wrapper">
+          <SearchInput
+            value={filters.search}
+            onChange={(val) =>
+              setFilters((prev) => ({ ...prev, search: val, page: 1 }))
+            }
+            placeholder="Search by name, reg number…"
+            onClear={handleReset}
+          />
+        </div>
+        <div
+          className="filter-selects-block"
+          style={{ display: "flex", gap: "12px" }}
+        >
+          <SelectFilter
+            label="Status"
+            options={[
+              { value: "", label: "All Statuses" },
+              { value: "uploaded", label: "Uploaded" },
+              { value: "pending_verification", label: "Pending Verification" },
+              { value: "seeking_placement", label: "Seeking Placement" },
+              { value: "active", label: "Active" },
+              { value: "placed", label: "Placed" },
+              { value: "completed", label: "Completed" },
+            ]}
+            value={filters.status}
+            onChange={(value) => setField("status", value as ITStatus | "")}
+            name="status"
+          />
+          <SelectFilter
+            label="Department"
+            options={[
+              { value: "", label: "All Departments" },
+              ...departments.map((d) => ({ value: d, label: d })),
+            ]}
+            value={filters.department}
+            onChange={(value) => setField("department", value)}
+            name="department"
+          />
+          <ResetButton onClick={handleReset} />
+        </div>
       </div>
 
       <div className="table-wrapper">

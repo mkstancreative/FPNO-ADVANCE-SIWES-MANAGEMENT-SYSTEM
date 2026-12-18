@@ -296,8 +296,7 @@ export default function SystemSettings() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="dash-btn dash-btn--ghost"
-                style={{ height: 34, fontSize: 12.5 }}
+                className="dash-btn dash-btn--reset"
               >
                 <RefreshCw size={13} />
                 Reset

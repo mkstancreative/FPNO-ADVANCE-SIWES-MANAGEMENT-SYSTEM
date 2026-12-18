@@ -104,6 +104,54 @@ html:not(.light-mode) .page-title {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
 }
 
+/* Search card and dropdown card side by side; they stack on small screens. */
+.filter-row {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+.filter-row > .filter-wrapper {
+  flex: 0 1 300px;
+  min-width: 200px;
+  align-items: flex-end;
+}
+.filter-row > .filter-wrapper .search-box {
+  margin-bottom: 0;
+}
+.filter-row > .filter-selects-block {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .filter-row {
+    flex-direction: column;
+  }
+  .filter-row > .filter-wrapper {
+    flex: none;
+    min-width: 0;
+  }
+}
+
+/* Search box and Reset button on one line: the search takes the space. */
+.ua-filter-wrapper {
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+.ua-filter-wrapper .search-box {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  margin-bottom: 0;
+}
+.ua-filter-wrapper > :not(.search-box) {
+  flex-shrink: 0;
+}
+.ua-filter-wrapper .reset-button {
+  height: 40px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
 .table-wrapper {
   width: 100%;
   overflow-x: auto;

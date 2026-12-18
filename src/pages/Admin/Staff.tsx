@@ -121,53 +121,55 @@ export default function Staff() {
       </div>
 
       {/* ── Search ── */}
-      <div className="filter-wrapper">
-        <SearchInput
-          value={filter.search}
-          onChange={(val) => setField("search", val)}
-          placeholder="Search by name or email…"
-          onClear={() => setField("search", "")}
-        />
-      </div>
+      <div className="filter-row">
+        <div className="filter-wrapper">
+          <SearchInput
+            value={filter.search}
+            onChange={(val) => setField("search", val)}
+            placeholder="Search by name or email…"
+            onClear={() => setField("search", "")}
+          />
+        </div>
 
-      {/* ── Select Filters ── */}
-      <div className="filter-selects-block">
-        <SelectFilter
-          label="Role"
-          name="role"
-          value={filter.role}
-          onChange={(value) => setField("role", value as FilterState["role"])}
-          options={[
-            { value: "", label: "Any Role" },
-            { value: "admin", label: roleLabel("admin") },
-            { value: "coordinator", label: roleLabel("coordinator") },
-          ]}
-        />
-        <SelectFilter
-          label="Status"
-          name="isActive"
-          value={filter.isActive}
-          onChange={(value) => setField("isActive", value as TriState)}
-          options={[
-            { value: "", label: "Any Status" },
-            { value: "true", label: "Active" },
-            { value: "false", label: "Inactive" },
-          ]}
-        />
-        <SelectFilter
-          label="Password"
-          name="mustChangePassword"
-          value={filter.mustChangePassword}
-          onChange={(value) =>
-            setField("mustChangePassword", value as TriState)
-          }
-          options={[
-            { value: "", label: "Any Password State" },
-            { value: "true", label: "Change pending" },
-            { value: "false", label: "Set by holder" },
-          ]}
-        />
-        <ResetButton onClick={handleReset} />
+        {/* ── Select Filters ── */}
+        <div className="filter-selects-block">
+          <SelectFilter
+            label="Role"
+            name="role"
+            value={filter.role}
+            onChange={(value) => setField("role", value as FilterState["role"])}
+            options={[
+              { value: "", label: "Any Role" },
+              { value: "admin", label: roleLabel("admin") },
+              { value: "coordinator", label: roleLabel("coordinator") },
+            ]}
+          />
+          <SelectFilter
+            label="Status"
+            name="isActive"
+            value={filter.isActive}
+            onChange={(value) => setField("isActive", value as TriState)}
+            options={[
+              { value: "", label: "Any Status" },
+              { value: "true", label: "Active" },
+              { value: "false", label: "Inactive" },
+            ]}
+          />
+          <SelectFilter
+            label="Password"
+            name="mustChangePassword"
+            value={filter.mustChangePassword}
+            onChange={(value) =>
+              setField("mustChangePassword", value as TriState)
+            }
+            options={[
+              { value: "", label: "Any Password State" },
+              { value: "true", label: "Change pending" },
+              { value: "false", label: "Set by holder" },
+            ]}
+          />
+          <ResetButton onClick={handleReset} />
+        </div>
       </div>
 
       {/* ── Table ── */}

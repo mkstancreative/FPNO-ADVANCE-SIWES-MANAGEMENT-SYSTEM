@@ -406,3 +406,70 @@ input[type="file"].modal-input::file-selector-button:hover {
     opacity: 1;
   }
 }
+
+/* ══════════════════════════════════════════
+     WHITE SURFACE (opt-in: className="modal-surface")
+     A white card with a divider above the buttons, for dialogs that hold
+     several boxed sections. Dark theme keeps the dark card colour.
+  ══════════════════════════════════════════ */
+
+.modal-card.modal-surface {
+  background: #ffffff;
+}
+
+[data-theme="dark"] .modal-card.modal-surface {
+  background: var(--color-bg-secondary);
+}
+
+.modal-surface .modal-actions {
+  border-top: 1px solid var(--color-border);
+  padding-top: 16px;
+  padding-bottom: 20px;
+}
+
+.modal-surface .modal-body {
+  padding-bottom: 18px;
+}
+
+.modal-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--color-text-primary);
+  background: var(--color-accent-muted);
+  border: 1px solid var(--color-accent-border);
+}
+
+.modal-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-accent);
+}
+
+.modal-section {
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.modal-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.modal-section-sub {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}

@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import {
+  ArrowRight,
   Check,
+  Info,
   Lock,
   Plus,
   RotateCcw,
@@ -563,7 +565,7 @@ function FeaturesEditor({
                       {custom && (
                         <button
                           type="button"
-                          className="ft-icon-btn"
+                          className="ft-icon-btn ft-icon-btn--reset"
                           title="Reset to default"
                           onClick={() =>
                             set("terms", { ...draft.terms, [k]: "" }, "terms")
@@ -931,56 +933,114 @@ function TypeSwitchDialog({
       isOpen
       onClose={onCancel}
       title={`Switch to ${to.label}?`}
-      subtitle={from ? `From ${from.label}` : undefined}
+      subtitle={
+        from
+          ? `From ${from.label}. Review what will change before you confirm.`
+          : "Review what will change before you confirm."
+      }
       size="medium"
+      className="modal-surface ft-switch"
       footer={
         <>
           <button className="modal-cancel" type="button" onClick={onCancel}>
             Cancel
           </button>
           <button className="modal-submit" type="button" onClick={onConfirm}>
-            Switch type
+            Switch to {to.label}
           </button>
         </>
       }
     >
-      <p className="ft-sub" style={{ marginTop: 0 }}>
-        Nothing is saved until you press <strong>Save changes</strong>. Custom
-        wording will be cleared.
-      </p>
-      <h4 className="ft-h4">Programmes will be replaced with</h4>
-      <ul className="ft-list">
-        {to.programs.map((p) => (
-          <li key={p.code}>
-            <strong>{p.label}</strong>
-            {p.name ? ` — ${p.name}` : ""}: {p.levels.join(", ")}
-          </li>
-        ))}
-      </ul>
-      <p className="ft-muted ft-small">
-        Currently: {fromPrograms.map((p) => p.label || p.code).join(", ") || "—"}
-      </p>
-      <h4 className="ft-h4">Wording will change</h4>
-      {changes.length === 0 ? (
-        <p className="ft-muted">No wording changes.</p>
-      ) : (
-        <ul className="ft-list">
-          {changes.map((k) => (
-            <li key={k}>
-              {fromTerms[k]} → <strong>{to.terms[k]}</strong>
+      <div className="ft-switch-note">
+        <Info size={16} />
+        <span>
+          Nothing is saved until you press <strong>Save changes</strong>. Any
+          custom wording will be cleared.
+        </span>
+      </div>
+
+      <section className="ft-switch-section">
+        <h4 className="ft-switch-h">Programmes</h4>
+        <div className="ft-switch-compare">
+          <div className="ft-switch-col">
+            <span className="ft-switch-col-label">Now</span>
+            {fromPrograms.length === 0 ? (
+              <span className="ft-muted">None</span>
+            ) : (
+              fromPrograms.map((p) => (
+                <div key={p.code} className="ft-switch-prog is-old">
+                  <strong>{p.label || p.code}</strong>
+                  <span>{p.levels.join(" · ")}</span>
+                </div>
+              ))
+            )}
+          </div>
+          <ArrowRight size={18} className="ft-switch-arrow" />
+          <div className="ft-switch-col">
+            <span className="ft-switch-col-label">After the switch</span>
+            {to.programs.map((p) => (
+              <div key={p.code} className="ft-switch-prog">
+                <strong>
+                  {p.label}
+                  {p.name ? <em> {p.name}</em> : null}
+                </strong>
+                <span>{p.levels.join(" · ")}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="ft-switch-section">
+        <h4 className="ft-switch-h">
+          Wording
+          <span className="ft-switch-count">
+            {changes.length === 0
+              ? "no changes"
+              : `${changes.length} change${changes.length === 1 ? "" : "s"}`}
+          </span>
+        </h4>
+        {changes.length > 0 && (
+          <table className="ft-switch-table">
+            <thead>
+              <tr>
+                <th>Term</th>
+                <th>Now</th>
+                <th />
+                <th>After</th>
+              </tr>
+            </thead>
+            <tbody>
+              {changes.map((k) => (
+                <tr key={k}>
+                  <td className="ft-muted">{TERM_LABELS[k]}</td>
+                  <td className="ft-switch-old">{fromTerms[k]}</td>
+                  <td className="ft-switch-arrow-cell">
+                    <ArrowRight size={14} />
+                  </td>
+                  <td className="ft-switch-new">{to.terms[k]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section className="ft-switch-section">
+        <h4 className="ft-switch-h">Certificate documents</h4>
+        <ul className="ft-switch-docs">
+          {to.certificateDocuments.map((d) => (
+            <li key={d.key}>
+              <span>{d.label}</span>
+              <span
+                className={`ft-switch-pill${d.required ? " is-required" : ""}`}
+              >
+                {d.required ? "Required" : "Optional"}
+              </span>
             </li>
           ))}
         </ul>
-      )}
-      <h4 className="ft-h4">Certificate documents</h4>
-      <ul className="ft-list">
-        {to.certificateDocuments.map((d) => (
-          <li key={d.key}>
-            {d.label}
-            {d.required ? "" : " (optional)"}
-          </li>
-        ))}
-      </ul>
+      </section>
     </CustomModal>
   );
 }
@@ -1081,7 +1141,8 @@ function FeaturesStyles() {
       .ft-programs { display:flex; flex-direction:column; gap:12px; }
       .ft-program { padding:12px; border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg-primary); }
       .ft-program-fields { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
-      .ft-program-fields .form-group { min-width:110px; }
+      .ft-program-fields .form-group { min-width:110px; margin:0; }
+      .ft-program-fields .ft-icon-btn { width:42px; height:42px; border-radius:10px; flex-shrink:0; }
       .ft-grow { flex:1; min-width:180px; }
       .ft-levels { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; align-items:center; }
       .ft-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:600; background:var(--color-accent-muted); color:var(--color-text-primary); border:1px solid var(--color-accent-border); }
@@ -1094,6 +1155,8 @@ function FeaturesStyles() {
       .ft-icon-btn { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:8px; border:1px solid var(--color-border); background:transparent; color:var(--color-text-muted); cursor:pointer; }
       .ft-icon-btn--danger:hover:not(:disabled) { color:#dc2626; border-color:rgba(239,68,68,.4); }
       .ft-icon-btn:disabled { opacity:.4; cursor:not-allowed; }
+      .ft-icon-btn--reset { border:none; color:#fff; background:linear-gradient(135deg, #e74c3c, #ff6b5a); }
+      .ft-icon-btn--reset:hover:not(:disabled) { background:linear-gradient(135deg, #c0392b, #ff5a4a); }
       .ft-table-wrap { overflow-x:auto; }
       .ft-table { width:100%; border-collapse:collapse; font-size:13px; }
       .ft-table th { text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--color-text-muted); padding:8px; border-bottom:1px solid var(--color-border); }
@@ -1112,6 +1175,33 @@ function FeaturesStyles() {
       .ft-unlock p { margin:0 0 6px; font-size:12.5px; color:var(--color-text-muted); line-height:1.55; }
       .ft-unlock-icon { margin:0 auto 4px; width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--color-accent-muted); color:var(--color-accent); }
       @media (max-width:768px) { .ft-grid { grid-template-columns:1fr; } }
+      .ft-switch .modal-body { max-height:65vh; overflow-y:auto; display:flex; flex-direction:column; gap:14px; }
+      .ft-switch-note { display:flex; gap:10px; align-items:flex-start; padding:10px 14px; border-radius:10px; font-size:12.5px; line-height:1.5; color:var(--color-text-primary); background:var(--color-accent-muted); border:1px solid var(--color-accent-border); }
+      .ft-switch-note svg { flex-shrink:0; margin-top:1px; color:var(--color-accent); }
+      .ft-switch-section { padding:14px 16px; border:1px solid var(--color-border); border-radius:12px; }
+      .ft-switch-h { display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--color-text-muted); }
+      .ft-switch-count { font-size:11px; font-weight:600; text-transform:none; letter-spacing:0; padding:1px 8px; border-radius:999px; background:var(--color-surface-overlay); }
+      .ft-switch-compare { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:start; }
+      .ft-switch-col { display:flex; flex-direction:column; gap:8px; min-width:0; }
+      .ft-switch-col-label { font-size:11px; font-weight:600; color:var(--color-text-muted); }
+      .ft-switch-arrow { margin-top:26px; color:var(--color-text-muted); }
+      .ft-switch-prog { display:flex; flex-direction:column; gap:2px; padding:8px 10px; border-radius:8px; border:1px solid var(--color-accent-border); background:var(--color-accent-muted); font-size:13px; color:var(--color-text-primary); }
+      .ft-switch-prog em { font-style:normal; font-weight:400; color:var(--color-text-muted); }
+      .ft-switch-prog span { font-size:12px; color:var(--color-text-muted); }
+      .ft-switch-prog.is-old { border-color:var(--color-border); background:var(--color-surface-overlay); }
+      .ft-switch-prog.is-old strong { text-decoration:line-through; text-decoration-color:rgba(239,68,68,.6); }
+      .ft-switch-table { width:100%; border-collapse:collapse; font-size:13px; }
+      .ft-switch-table th { text-align:left; font-size:11px; font-weight:600; color:var(--color-text-muted); padding:0 8px 6px; }
+      .ft-switch-table td { padding:7px 8px; border-top:1px solid var(--color-border); color:var(--color-text-primary); }
+      .ft-switch-old { color:var(--color-text-muted) !important; }
+      .ft-switch-new { font-weight:600; }
+      .ft-switch-arrow-cell { width:24px; color:var(--color-text-muted) !important; }
+      .ft-switch-docs { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+      .ft-switch-docs li { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13px; color:var(--color-text-primary); padding:6px 0; border-top:1px solid var(--color-border); }
+      .ft-switch-docs li:first-child { border-top:none; padding-top:0; }
+      .ft-switch-pill { font-size:11px; font-weight:600; padding:2px 9px; border-radius:999px; background:var(--color-surface-overlay); color:var(--color-text-muted); }
+      .ft-switch-pill.is-required { background:rgba(16,185,129,.1); color:#047857; }
+      @media (max-width:640px) { .ft-switch-compare { grid-template-columns:1fr; } .ft-switch-arrow { display:none; } }
     `}</style>
   );
 }

@@ -93,25 +93,27 @@ export default function SupervisorPage() {
       </div>
 
       {/* ── Search + Reset ── */}
-      <div className="filter-wrapper">
-        <SearchInput
-          value={filter.search}
-          onChange={(val) => setField("search", val)}
-          placeholder="Search by name, staff ID…"
-          onClear={handleReset}
-        />
-      </div>
+      <div className="filter-row">
+        <div className="filter-wrapper">
+          <SearchInput
+            value={filter.search}
+            onChange={(val) => setField("search", val)}
+            placeholder="Search by name, staff ID…"
+            onClear={handleReset}
+          />
+        </div>
 
-      {/* ── Select Filters ── */}
-      <div className="filter-selects-block">
-        <SelectFilter
-          label={t("department")}
-          options={departmentOptions}
-          value={filter.department}
-          onChange={(value) => setField("department", value)}
-          name="department"
-        />
-        <ResetButton onClick={handleReset} />
+        {/* ── Select Filters ── */}
+        <div className="filter-selects-block">
+          <SelectFilter
+            label={t("department")}
+            options={departmentOptions}
+            value={filter.department}
+            onChange={(value) => setField("department", value)}
+            name="department"
+          />
+          <ResetButton onClick={handleReset} />
+        </div>
       </div>
 
       {/* ── Table ── */}

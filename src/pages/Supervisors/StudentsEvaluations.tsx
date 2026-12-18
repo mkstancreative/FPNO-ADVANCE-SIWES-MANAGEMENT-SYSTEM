@@ -171,79 +171,81 @@ export default function StudentsEvaluations() {
       </div>
 
       {/* ── Filters ── */}
-      <div className="filter-wrapper">
-        <SearchInput
-          value={filters.search}
-          onChange={(val) =>
-            setFilters((prev) => ({ ...prev, search: val, page: 1 }))
-          }
-          placeholder={`Search by name or ${tl("regNumber")}…`}
-          onClear={() =>
-            setFilters((prev) => ({ ...prev, search: "", page: 1 }))
-          }
-        />
-      </div>
+      <div className="filter-row">
+        <div className="filter-wrapper">
+          <SearchInput
+            value={filters.search}
+            onChange={(val) =>
+              setFilters((prev) => ({ ...prev, search: val, page: 1 }))
+            }
+            placeholder={`Search by name or ${tl("regNumber")}…`}
+            onClear={() =>
+              setFilters((prev) => ({ ...prev, search: "", page: 1 }))
+            }
+          />
+        </div>
 
-      <div className="filter-selects-block">
-        <SelectFilter
-          label="Batch"
-          options={[
-            { value: "", label: "All Batches" },
-            ...(batches?.data.map((b) => ({ value: b._id, label: b.name })) ||
-              []),
-          ]}
-          value={filters.batchId}
-          onChange={(value) => setField("batchId", value)}
-          name="batchId"
-        />
-        <SelectFilter
-          label={`${t("trainingShort")} Status`}
-          options={[
-            { value: "", label: "All Statuses" },
-            { value: "uploaded", label: "Uploaded" },
-            { value: "pending_verification", label: "Pending Verification" },
-            { value: "seeking_placement", label: "Seeking Placement" },
-            { value: "active", label: "Active" },
-            { value: "placed", label: "Placed" },
-            { value: "completed", label: "Completed" },
-          ]}
-          value={filters.itStatus}
-          onChange={(value) => setField("itStatus", value as ITStatus | "")}
-          name="itStatus"
-        />
-        <SelectFilter
-          label="School Eval"
-          options={[
-            { value: "", label: "All" },
-            { value: "true", label: "Done" },
-            { value: "false", label: "Pending" },
-          ]}
-          value={filters.hasSchoolEvaluation}
-          onChange={(value) => setField("hasSchoolEvaluation", value)}
-          name="hasSchoolEvaluation"
-        />
-        <SelectFilter
-          label="Company Eval"
-          options={[
-            { value: "", label: "All" },
-            { value: "true", label: "Done" },
-            { value: "false", label: "Pending" },
-          ]}
-          value={filters.hasIndustrialEvaluation}
-          onChange={(value) => setField("hasIndustrialEvaluation", value)}
-          name="hasIndustrialEvaluation"
-        />
-        <SelectFilter
-          label={t("department")}
-          options={[
-            { value: "", label: `All ${t("department")}s` },
-            ...departments.map((d) => ({ value: d, label: d })),
-          ]}
-          value={filters.department}
-          onChange={(value) => setField("department", value)}
-          name="department"
-        />
-        <ResetButton onClick={handleReset} />
+        <div className="filter-selects-block">
+          <SelectFilter
+            label="Batch"
+            options={[
+              { value: "", label: "All Batches" },
+              ...(batches?.data.map((b) => ({ value: b._id, label: b.name })) ||
+                []),
+            ]}
+            value={filters.batchId}
+            onChange={(value) => setField("batchId", value)}
+            name="batchId"
+          />
+          <SelectFilter
+            label={`${t("trainingShort")} Status`}
+            options={[
+              { value: "", label: "All Statuses" },
+              { value: "uploaded", label: "Uploaded" },
+              { value: "pending_verification", label: "Pending Verification" },
+              { value: "seeking_placement", label: "Seeking Placement" },
+              { value: "active", label: "Active" },
+              { value: "placed", label: "Placed" },
+              { value: "completed", label: "Completed" },
+            ]}
+            value={filters.itStatus}
+            onChange={(value) => setField("itStatus", value as ITStatus | "")}
+            name="itStatus"
+          />
+          <SelectFilter
+            label="School Eval"
+            options={[
+              { value: "", label: "All" },
+              { value: "true", label: "Done" },
+              { value: "false", label: "Pending" },
+            ]}
+            value={filters.hasSchoolEvaluation}
+            onChange={(value) => setField("hasSchoolEvaluation", value)}
+            name="hasSchoolEvaluation"
+          />
+          <SelectFilter
+            label="Company Eval"
+            options={[
+              { value: "", label: "All" },
+              { value: "true", label: "Done" },
+              { value: "false", label: "Pending" },
+            ]}
+            value={filters.hasIndustrialEvaluation}
+            onChange={(value) => setField("hasIndustrialEvaluation", value)}
+            name="hasIndustrialEvaluation"
+          />
+          <SelectFilter
+            label={t("department")}
+            options={[
+              { value: "", label: `All ${t("department")}s` },
+              ...departments.map((d) => ({ value: d, label: d })),
+            ]}
+            value={filters.department}
+            onChange={(value) => setField("department", value)}
+            name="department"
+          />
+          <ResetButton onClick={handleReset} />
+        </div>
       </div>
 
       {/* ── Table ── */}

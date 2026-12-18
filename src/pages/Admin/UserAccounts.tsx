@@ -206,17 +206,6 @@ export default function UserAccounts() {
       </div>
 
       <style>{`
-        .ua-filter-wrapper {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          flex-wrap: nowrap;
-        }
-        .ua-filter-wrapper .search-box {
-          flex: 1;
-          width: auto;
-          margin-bottom: 0;
-        }
         .ua-reset-btn {
           display: inline-flex;
           align-items: center;

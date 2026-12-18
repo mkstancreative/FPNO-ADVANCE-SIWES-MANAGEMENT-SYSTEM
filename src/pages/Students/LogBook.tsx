@@ -104,41 +104,43 @@ export default function LogBook() {
         </div>
 
         {/* ── Search + Reset ── */}
-        <div className="filter-wrapper">
-          <SearchInput
-            value={search}
-            onChange={(val) => {
-              setSearch(val);
-              setPage(1);
-            }}
-            placeholder="Search by title or week…"
-            onClear={handleReset}
-          />
-        </div>
+        <div className="filter-row">
+          <div className="filter-wrapper">
+            <SearchInput
+              value={search}
+              onChange={(val) => {
+                setSearch(val);
+                setPage(1);
+              }}
+              placeholder="Search by title or week…"
+              onClear={handleReset}
+            />
+          </div>
 
-        {/* ── Filters ── */}
-        <div className="filter-selects-block">
-          <SelectFilter
-            label="Status"
-            options={STATUS_OPTIONS}
-            value={status}
-            onChange={(val) => {
-              setStatus(val as LogBookStatus | "");
-              setPage(1);
-            }}
-            name="status"
-          />
-          <SelectFilter
-            label="Week Number"
-            options={WEEK_OPTIONS}
-            value={weekNumber}
-            onChange={(val) => {
-              setWeekNumber(val);
-              setPage(1);
-            }}
-            name="weekNumber"
-          />
-          <ResetButton onClick={handleReset} />
+          {/* ── Filters ── */}
+          <div className="filter-selects-block">
+            <SelectFilter
+              label="Status"
+              options={STATUS_OPTIONS}
+              value={status}
+              onChange={(val) => {
+                setStatus(val as LogBookStatus | "");
+                setPage(1);
+              }}
+              name="status"
+            />
+            <SelectFilter
+              label="Week Number"
+              options={WEEK_OPTIONS}
+              value={weekNumber}
+              onChange={(val) => {
+                setWeekNumber(val);
+                setPage(1);
+              }}
+              name="weekNumber"
+            />
+            <ResetButton onClick={handleReset} />
+          </div>
         </div>
 
         {/* ── Table ── */}

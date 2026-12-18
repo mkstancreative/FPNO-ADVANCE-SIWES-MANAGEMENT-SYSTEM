@@ -304,76 +304,77 @@ export default function AdminCertificates() {
         />
       </div>
 
-      <div className="filter-wrapper">
-        <SearchInput
-          value={filters.search}
-          onChange={(val) => setField("search", val)}
-          placeholder="Search requests..."
-          onClear={handleReset}
-        />
-      </div>
+      <div className="filter-row">
+        <div className="filter-wrapper">
+          <SearchInput
+            value={filters.search}
+            onChange={(val) => setField("search", val)}
+            placeholder="Search requests..."
+            onClear={handleReset}
+          />
+        </div>
 
-      <div
-        className="filter-selects-block"
-        style={{
-          marginTop: "15px",
-          display: "flex",
-          gap: "10px",
-          alignItems: "flex-end",
-          flexWrap: "wrap",
-        }}
-      >
-        <SelectFilter
-          label="Approval Status"
-          options={[
-            { value: "", label: "All Status" },
-            { value: "pending", label: "Pending" },
-            { value: "approved", label: "Approved" },
-            { value: "rejected", label: "Rejected" },
-          ]}
-          value={filters.status}
-          onChange={(v) => setField("status", v)}
-          name="status"
-        />
-        <SelectFilter
-          label="Payment Status"
-          options={[
-            { value: "", label: "All Payments" },
-            { value: "pending", label: "Pending" },
-            { value: "successful", label: "Successful" },
-            { value: "covered", label: "Covered" },
-            { value: "failed", label: "Failed" },
-          ]}
-          value={filters.paymentStatus}
-          onChange={(v) => setField("paymentStatus", v)}
-          name="paymentStatus"
-        />
-        <SelectFilter
-          label="Document Status"
-          options={[
-            { value: "", label: "All Documents" },
-            { value: "pending", label: "Pending" },
-            { value: "submitted", label: "Submitted" },
-            { value: "approved", label: "Approved" },
-            { value: "rejected", label: "Rejected" },
-          ]}
-          value={filters.documentStatus}
-          onChange={(v) => setField("documentStatus", v)}
-          name="documentStatus"
-        />
-        <DateFilter
-          label="Start Date"
-          value={filters.startDate}
-          onChange={(v) => setField("startDate", v)}
-        />
+        <div
+          className="filter-selects-block"
+          style={{
+            display: "flex",
+            gap: "10px",
+            alignItems: "flex-end",
+            flexWrap: "wrap",
+          }}
+        >
+          <SelectFilter
+            label="Approval Status"
+            options={[
+              { value: "", label: "All Status" },
+              { value: "pending", label: "Pending" },
+              { value: "approved", label: "Approved" },
+              { value: "rejected", label: "Rejected" },
+            ]}
+            value={filters.status}
+            onChange={(v) => setField("status", v)}
+            name="status"
+          />
+          <SelectFilter
+            label="Payment Status"
+            options={[
+              { value: "", label: "All Payments" },
+              { value: "pending", label: "Pending" },
+              { value: "successful", label: "Successful" },
+              { value: "covered", label: "Covered" },
+              { value: "failed", label: "Failed" },
+            ]}
+            value={filters.paymentStatus}
+            onChange={(v) => setField("paymentStatus", v)}
+            name="paymentStatus"
+          />
+          <SelectFilter
+            label="Document Status"
+            options={[
+              { value: "", label: "All Documents" },
+              { value: "pending", label: "Pending" },
+              { value: "submitted", label: "Submitted" },
+              { value: "approved", label: "Approved" },
+              { value: "rejected", label: "Rejected" },
+            ]}
+            value={filters.documentStatus}
+            onChange={(v) => setField("documentStatus", v)}
+            name="documentStatus"
+          />
+          <DateFilter
+            label="Start Date"
+            value={filters.startDate}
+            onChange={(v) => setField("startDate", v)}
+          />
 
-        <DateFilter
-          label="End Date"
-          value={filters.endDate}
-          onChange={(v) => setField("endDate", v)}
-        />
+          <DateFilter
+            label="End Date"
+            value={filters.endDate}
+            onChange={(v) => setField("endDate", v)}
+          />
 
-        <ResetButton onClick={handleReset} />
+          <ResetButton onClick={handleReset} />
+        </div>
       </div>
 
       <div className="table-wrapper" style={{ marginTop: "24px" }}>

@@ -714,14 +714,61 @@
   filter: brightness(1.1);
   transform: translateY(-1px);
 }
-.dash-btn--ghost {
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-surface-border);
-  color: var(--color-text-muted);
+/* Ghost and reset buttons: a compact pill, filled with solid colour. */
+.dash-btn--ghost,
+.dash-btn--reset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
 }
-.dash-btn--ghost:hover {
-  background: var(--color-surface-overlay-hover);
-  color: var(--color-text-primary);
+.dash-btn--ghost {
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  color: #ffffff;
+}
+.dash-btn--ghost:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  transform: translateY(-1px);
+}
+[data-theme="dark"] .dash-btn--ghost {
+  color: #0d1117;
+}
+.dash-btn--reset {
+  background: #e74c3c;
+  border: 1px solid #e74c3c;
+  color: #ffffff;
+}
+.dash-btn--reset:hover:not(:disabled) {
+  background: #c0392b;
+  border-color: #c0392b;
+  transform: translateY(-1px);
+}
+.dash-btn--ghost:active:not(:disabled),
+.dash-btn--reset:active:not(:disabled) {
+  transform: translateY(0);
+}
+.dash-btn--ghost:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-accent-border);
+}
+.dash-btn--reset:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.4);
+}
+.dash-btn--ghost:disabled,
+.dash-btn--reset:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 /* placeholder rows for "empty table" state */
 .dash-table-body {

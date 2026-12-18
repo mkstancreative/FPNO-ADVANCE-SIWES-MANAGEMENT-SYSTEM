@@ -18,6 +18,8 @@ interface CustomModalProps {
   footer?: React.ReactNode;
   isLoading?: boolean;
   hideCloseButton?: boolean;
+  /** Extra class on the card, for one-off styling. */
+  className?: string;
 }
 
 function CustomModal({
@@ -32,6 +34,7 @@ function CustomModal({
   footer,
   isLoading = false,
   hideCloseButton = false,
+  className = "",
 }: CustomModalProps) {
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
@@ -46,7 +49,7 @@ function CustomModal({
   const content = (
     <div className={`modal-overlay placement-${placement}`}>
       <div
-        className={`modal-card ${size === "wide" ? "modal-wide" : ""} ${size === "large" ? "modal-large" : ""} ${size === "medium" ? "modal-medium" : ""} ${size === "default" ? "modal-default" : ""}`}
+        className={`modal-card ${size === "wide" ? "modal-wide" : ""} ${size === "large" ? "modal-large" : ""} ${size === "medium" ? "modal-medium" : ""} ${size === "default" ? "modal-default" : ""} ${className}`}
         onClick={(e: React.MouseEvent<HTMLDivElement>) => e.stopPropagation()}
       >
         {/* HEADER */}

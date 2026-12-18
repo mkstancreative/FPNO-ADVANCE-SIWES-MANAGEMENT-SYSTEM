@@ -70,44 +70,46 @@ export default function AvailableCompanies({
         </div>
 
         {/* ── Filters ── */}
-        <div className="filter-wrapper">
-          <SearchInput
-            value={filter.search}
-            onChange={(val) => setField("search", val)}
-            placeholder="Search by name, industry…"
-            onClear={handleReset}
-          />
-        </div>
+        <div className="filter-row">
+          <div className="filter-wrapper">
+            <SearchInput
+              value={filter.search}
+              onChange={(val) => setField("search", val)}
+              placeholder="Search by name, industry…"
+              onClear={handleReset}
+            />
+          </div>
 
-        <div className="filter-selects-block">
-          <SelectFilter
-            name="state"
-            value={filter.state}
-            onChange={(val) => {
-              setField("state", val as string);
-              setField("city", ""); // reset city on state change
-            }}
-            label="State"
-            options={[
-              { value: "", label: "All States" },
-              ...(statesList ?? []).map((s) => ({ value: s, label: s })),
-            ]}
-          />
-          <SelectFilter
-            name="city"
-            value={filter.city}
-            onChange={(val) => setField("city", val as string)}
-            label="City"
-            options={
-              filter.state
-                ? [
-                    { value: "", label: "All Cities" },
-                    ...(citiesList ?? []).map((c) => ({ value: c, label: c })),
-                  ]
-                : [{ value: "", label: "Select State First" }]
-            }
-          />
-          <ResetButton onClick={handleReset} />
+          <div className="filter-selects-block">
+            <SelectFilter
+              name="state"
+              value={filter.state}
+              onChange={(val) => {
+                setField("state", val as string);
+                setField("city", ""); // reset city on state change
+              }}
+              label="State"
+              options={[
+                { value: "", label: "All States" },
+                ...(statesList ?? []).map((s) => ({ value: s, label: s })),
+              ]}
+            />
+            <SelectFilter
+              name="city"
+              value={filter.city}
+              onChange={(val) => setField("city", val as string)}
+              label="City"
+              options={
+                filter.state
+                  ? [
+                      { value: "", label: "All Cities" },
+                      ...(citiesList ?? []).map((c) => ({ value: c, label: c })),
+                    ]
+                  : [{ value: "", label: "Select State First" }]
+              }
+            />
+            <ResetButton onClick={handleReset} />
+          </div>
         </div>
 
         {/* ── Table ── */}

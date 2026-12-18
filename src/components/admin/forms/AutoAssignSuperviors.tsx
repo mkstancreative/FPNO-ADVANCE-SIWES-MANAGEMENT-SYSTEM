@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Zap } from "lucide-react";
+import { Info, Layers, Zap } from "lucide-react";
+import { useInstitution } from "../../../context/useInstitution";
 import CustomModal from "../../ui/CustomModal/CustomModal";
 import {
   useAutoAssignSupervisors,
@@ -24,6 +25,7 @@ export default function AutoAssignSupervisors({
   batch?: Batch;
   departments: string[] | undefined;
 }) {
+  const { t, tl, formatProgram } = useInstitution();
   const { mutate: autoAssign, isPending: assigning } =
     useAutoAssignSupervisors();
   const { data: batchesData } = useBatches({ limit: 1000 });
@@ -99,7 +101,9 @@ export default function AutoAssignSupervisors({
         className="modal-submit"
         onClick={handleSubmit}
         disabled={assigning}
+        style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
       >
+        <Zap size={14} />
         {assigning ? "Assigning…" : "Auto-Assign"}
       </button>
     </>
@@ -110,68 +114,93 @@ export default function AutoAssignSupervisors({
       isOpen={isOpen}
       onClose={onClose}
       title="Auto-Assign Supervisors"
-      subtitle={
-        batch
-          ? `Batch: ${batch.name} · ${batch.program} ${batch.level}`
-          : "Assign every internship with no school supervisor yet"
-      }
+      subtitle={`Assign every internship with no ${tl("schoolSupervisor")} yet`}
       icon={<Zap size={16} />}
       size="medium"
+      className="modal-surface"
       footer={footer}
     >
-      <div className="form-grid">
-        {/* ── Info banner ── */}
-        <div className="form-group col-1" style={{ marginBottom: 4 }}>
-          <p
-            style={{
-              fontSize: 13,
-              color: "var(--color-text-secondary)",
-              lineHeight: 1.6,
-            }}
-          >
-            Assigns department's supervisor to every internship without a
-            school supervisor. Optionally narrow it to a specific batch
-            and/or department — leave either blank to run across everything.
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div className="modal-note">
+          <Info size={16} />
+          <span>
+            Each internship without a {tl("schoolSupervisor")} gets one from
+            its student&rsquo;s {tl("department")}. Internships that already
+            have a {tl("schoolSupervisor")} are left as they are.
+          </span>
+        </div>
+
+        <section className="modal-section">
+          <h4 className="modal-section-title">Scope</h4>
+          <p className="modal-section-sub">
+            {batch
+              ? `Limited to this batch. Pick a ${tl("department")} to narrow it further, or leave it blank for the whole batch.`
+              : `Leave a field blank to include everything.`}
           </p>
-        </div>
 
-        {/* ── Batch select (only when not locked to one) ── */}
-        {!batch && (
-          <div className="form-group col-2">
-            <label className="modal-label">Batch</label>
-            <SearchableSelect
-              options={(batchesData?.data ?? []).map((b) => ({
-                value: b._id,
-                label: `${b.name} (${b.session})`,
-              }))}
-              value={selectedBatchId}
-              onChange={(val) => setSelectedBatchId(val as string)}
-              clearable
-              placeholder="All batches…"
-              searchPlaceholder="Search batches…"
-              loading={batchesData === undefined}
-              noOptionsText="No batches found"
-            />
+          {batch && (
+            <div className="aa-batch">
+              <span className="aa-batch-icon">
+                <Layers size={16} />
+              </span>
+              <span className="aa-batch-text">
+                <strong>{batch.name}</strong>
+                <span>
+                  {[formatProgram(batch.program, batch.level), batch.session]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+            </div>
+          )}
+
+          <div className="aa-fields">
+            {!batch && (
+              <div className="form-group">
+                <label className="modal-label">Batch</label>
+                <SearchableSelect
+                  options={(batchesData?.data ?? []).map((b) => ({
+                    value: b._id,
+                    label: `${b.name} (${b.session})`,
+                  }))}
+                  value={selectedBatchId}
+                  onChange={(val) => setSelectedBatchId(val as string)}
+                  clearable
+                  placeholder="All batches"
+                  searchPlaceholder="Search batches…"
+                  loading={batchesData === undefined}
+                  noOptionsText="No batches found"
+                />
+              </div>
+            )}
+
+            <div className="form-group">
+              <label className="modal-label">{t("department")}</label>
+              <SearchableSelect
+                options={(departments ?? [])
+                  .filter((d) => d != null)
+                  .map((d) => ({ value: d, label: d }))}
+                value={selectedDepartment}
+                onChange={(val) => setSelectedDepartment(val as string)}
+                clearable
+                placeholder={`All ${tl("department")}s`}
+                searchPlaceholder={`Search ${tl("department")}s…`}
+                loading={departments === undefined}
+                noOptionsText={`No ${tl("department")}s found`}
+              />
+            </div>
           </div>
-        )}
-
-        {/* ── Department select ── */}
-        <div className="form-group col-2">
-          <label className="modal-label">Department</label>
-          <SearchableSelect
-            options={(departments ?? [])
-              .filter((d) => d != null)
-              .map((d) => ({ value: d, label: d }))}
-            value={selectedDepartment}
-            onChange={(val) => setSelectedDepartment(val as string)}
-            clearable
-            placeholder="All departments…"
-            searchPlaceholder="Search departments…"
-            loading={departments === undefined}
-            noOptionsText="No departments found"
-          />
-        </div>
+        </section>
       </div>
+
+      <style>{`
+        .aa-fields { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
+        .aa-fields .form-group { margin:0; }
+        .aa-batch { display:flex; align-items:center; gap:10px; padding:10px 12px; margin-bottom:12px; border-radius:10px; background:var(--color-surface-overlay); border:1px solid var(--color-border); }
+        .aa-batch-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:var(--color-accent-muted); color:var(--color-accent); flex-shrink:0; }
+        .aa-batch-text { display:flex; flex-direction:column; gap:2px; min-width:0; font-size:13px; color:var(--color-text-primary); }
+        .aa-batch-text span { font-size:12px; color:var(--color-text-muted); }
+      `}</style>
     </CustomModal>
   );
 }

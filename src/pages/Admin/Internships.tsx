@@ -96,59 +96,61 @@ export default function Internships() {
         </div>
       </div>
 
-      <div className="filter-wrapper">
-        <SearchInput
-          value={filter.search}
-          onChange={(val) => setField("search", val)}
-          placeholder={`Search by name, ${tl("regNumber")}…`}
-          onClear={handleReset}
-        />
-      </div>
+      <div className="filter-row">
+        <div className="filter-wrapper">
+          <SearchInput
+            value={filter.search}
+            onChange={(val) => setField("search", val)}
+            placeholder={`Search by name, ${tl("regNumber")}…`}
+            onClear={handleReset}
+          />
+        </div>
 
-      <div className="filter-selects-block">
-        <SelectFilter
-          label="Batch"
-          options={[
-            { value: "", label: "All Batches" },
-            ...(batches?.data.map((b) => ({ value: b._id, label: b.name })) ??
-              []),
-          ]}
-          value={filter.batchId}
-          onChange={(value) => setField("batchId", value)}
-          name="batchId"
-        />
-        <SelectFilter
-          label="Status"
-          options={STATUS_OPTIONS}
-          value={filter.itStatus}
-          onChange={(value) => setField("itStatus", value as ITStatus | "")}
-          name="itStatus"
-        />
-        <SelectFilter
-          label={t("program")}
-          options={[
-            { value: "", label: `All ${t("program")}s` },
-            ...programs.map((p) => ({ value: p.code, label: p.label })),
-          ]}
-          value={filter.program}
-          onChange={(value) =>
-            setFilter((prev) => ({ ...prev, program: value, level: "", page: 1 }))
-          }
-          name="program"
-        />
-        <SelectFilter
-          label={t("level")}
-          options={[
-            { value: "", label: `All ${t("level")}s` },
-            ...(filter.program ? levelsFor(filter.program) : allLevels(programs)).map(
-              (l) => ({ value: l, label: l }),
-            ),
-          ]}
-          value={filter.level}
-          onChange={(value) => setField("level", value)}
-          name="level"
-        />
-        <ResetButton onClick={handleReset} />
+        <div className="filter-selects-block">
+          <SelectFilter
+            label="Batch"
+            options={[
+              { value: "", label: "All Batches" },
+              ...(batches?.data.map((b) => ({ value: b._id, label: b.name })) ??
+                []),
+            ]}
+            value={filter.batchId}
+            onChange={(value) => setField("batchId", value)}
+            name="batchId"
+          />
+          <SelectFilter
+            label="Status"
+            options={STATUS_OPTIONS}
+            value={filter.itStatus}
+            onChange={(value) => setField("itStatus", value as ITStatus | "")}
+            name="itStatus"
+          />
+          <SelectFilter
+            label={t("program")}
+            options={[
+              { value: "", label: `All ${t("program")}s` },
+              ...programs.map((p) => ({ value: p.code, label: p.label })),
+            ]}
+            value={filter.program}
+            onChange={(value) =>
+              setFilter((prev) => ({ ...prev, program: value, level: "", page: 1 }))
+            }
+            name="program"
+          />
+          <SelectFilter
+            label={t("level")}
+            options={[
+              { value: "", label: `All ${t("level")}s` },
+              ...(filter.program ? levelsFor(filter.program) : allLevels(programs)).map(
+                (l) => ({ value: l, label: l }),
+              ),
+            ]}
+            value={filter.level}
+            onChange={(value) => setField("level", value)}
+            name="level"
+          />
+          <ResetButton onClick={handleReset} />
+        </div>
       </div>
 
       <div className="table-wrapper">
